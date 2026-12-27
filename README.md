@@ -5,8 +5,8 @@ A custom fork of charlesvestal/fm1-loom for the M-VAVE FM-1, blending LOOM-8's s
 What's New
 
 **• CoralFlower Chord Mode & Toplock** (Outputs):
-	• Toggle CORAL (off / on) per synth track on Play 2 (Knob 1) alongside Key (Knob 2), Scale (Knob 3, 27 scales), and Quantize (Knob 4: off, basic, full).
-	• Tap any black key (or multi-key combination) to latch chord types with toplock LED feedback, and play the white keys to trigger scale-quantized chords.
+	-Toggle CORAL (off / on) per synth track on Play 2 (Knob 1) alongside Key (Knob 2), Scale (Knob 3, 27 scales), and Quantize (Knob 4: off, basic, full).
+	-Tap any black key (or multi-key combination) to latch chord types with toplock LED feedback, and play the white keys to trigger scale-quantized chords.
 	
 **• CoralFlower-Style Sequencer Workflow:**
 	• Adapts LOOM-8's sequencer flow to match CoralFlower's intuitive, chord-driven composition style.
