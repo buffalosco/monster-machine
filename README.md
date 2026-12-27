@@ -6,11 +6,15 @@ What's New
 
 **• CoralFlower Chord Mode & Toplock** (Outputs):
 	• Toggle CORAL (off / on) per synth track on Play 2 (Knob 1) alongside Key (Knob 2), Scale (Knob 3, 27 scales), and Quantize (Knob 4: off, basic, full).
+	
 	• Tap any black key (or multi-key combination) to latch chord types with toplock LED feedback, and play the white keys to trigger scale-quantized chords.
+	
 **• CoralFlower-Style Sequencer Workflow:**
 	• Adapts LOOM-8's sequencer flow to match CoralFlower's intuitive, chord-driven composition style.
+	
 **• SP-404SX-Inspired Performance & Sampling Features:**
 	• Adds hands-on SP-404SX-style performance workflow and sample/effect features to the FM-1. **DJFX Looper** (GLO/FX I) and **Vinyl Sim** 5th page of FX menu
+	
 **• Spooky UI & Custom Sprites:**
 	• Features custom on-screen pixel sprites and visual touches loosely inspired by classic Scooby-Doo mystery vibes.
 
