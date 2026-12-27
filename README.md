@@ -6,7 +6,6 @@ What's New
 
 **• CoralFlower Chord Mode & Toplock** (Outputs):
 	• Toggle CORAL (off / on) per synth track on Play 2 (Knob 1) alongside Key (Knob 2), Scale (Knob 3, 27 scales), and Quantize (Knob 4: off, basic, full).
-	
 	• Tap any black key (or multi-key combination) to latch chord types with toplock LED feedback, and play the white keys to trigger scale-quantized chords.
 	
 **• CoralFlower-Style Sequencer Workflow:**
