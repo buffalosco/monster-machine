@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-// LOOM-8 SD's part of parts.js: a project's samples and instruments are files on the card, found through a table the card
+// Monster Machine SD's part of parts.js: a project's samples and instruments are files on the card, found through a table the card
 // keeps for each slot, so a project saved by itself carries its table and a restore puts it at the slot it goes to
 const CP_SLOT = (what, k) => `${CARD_DIR}/${what}/PROJ${k + 1}`, CP_REC = { TAB: [256, 240], INST: [232, 232] };
 const cpRead = async (card, path) => ((await card.stat(path)) ? card.read(path) : new Uint8Array(0));

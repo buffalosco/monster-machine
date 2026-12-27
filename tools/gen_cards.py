@@ -130,7 +130,7 @@ ACTIONS = [
     'RELEASE', 'LOOP', 'TARGET', 'RELEASE', 'LOOP',
     'SPLIT SLICE', 'MERGE SLICE', 'EVEN SLICES', "USE SAMPLE'S SLICES", 'MIDI CHANNEL',
     'LOOP LEAD-IN', 'ENDING', 'RISER TAIL', 'DELETE BAR', 'CLEAR STEP',
-    'AUDITION', 'TIME SIGNATURE', 'CLEAR SOUND', 'FIRST NOTE', 'SYNC', 'LOOP BAR', 'LENGTH',
+    'AUDITION', 'TIME SIGNATURE', 'CLEAR SOUND', 'FIRST NOTE', 'SYNC', 'LOOP BAR', 'LENGTH', 'CORAL CHORD',
 ]
 ACTION_USB_DRIVE = 'CARD'
 
@@ -142,7 +142,7 @@ ABOUT = [
     "a lofi sampler's grit", 'volume rises and falls', 'sweeping notches',
     'a throbbing vintage phase', 'two voices swaying apart', "the Juno's chorus",
     'a filter opened as you play', 'rhythmic echoes', 'a dark, ducking tail',
-    '', 'rhythmic chopping',
+    '', 'rhythmic chopping', 'a live beat looper',
 ]
 
 # Tier 0 (always compiled): STD + shared cold UI & screen-reader strings

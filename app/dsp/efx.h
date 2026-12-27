@@ -12,7 +12,7 @@
 
 /* ---- the catalog: numbers fixed, a new effect only ever appended ---- */
 enum { EF_OFF, EF_DRIVE, EF_RAT, EF_FOLD, EF_CRUSH, EF_RING, EF_TILT, EF_TAPE, EF_SAMPLER, EF_LOFI, EF_TREMOLO,
-       EF_PHASER, EF_UNIVIBE, EF_CHORUS, EF_JUNO, EF_AUTOWAH, EF_DELAY, EF_RUMBLE, EF_REVERB, EF_GATE, NEF };
+       EF_PHASER, EF_UNIVIBE, EF_CHORUS, EF_JUNO, EF_AUTOWAH, EF_DELAY, EF_RUMBLE, EF_REVERB, EF_GATE, EF_DJFX, NEF };
 enum { EFG_NONE, EFG_DIRT, EFG_COLOR, EFG_MOVE, EFG_SPACE, NEFG };   /* the groups (PRESETS steps through them) */
 extern const char *const EFG_NAME[NEFG];
 /* how a knob's value reads: 00..99, a percentage, bipolar (64 = 0), the LFO's rate (synced divisions, then Hz), one of
@@ -48,17 +48,14 @@ float efx_lfo_hz(int v, float bpm);          /* an EK_SYNC knob (the LFO's rate)
  * dry ("memory full, so it's silent"). Whoever holds memory keeps it: a slot asking finds its run where no other holds
  * (the pages offer only what would: engine_fits). Those waiting: the sends first, then the master's slot (the
  * engine's, each block: efx_send_used), then the tracks in order, slot 1 then 2 (synth.c); a project loaded starts the
- * pool over in that order. 78 blocks (61 until 2026-11-25, the SRAM won back since): the
- * default sends (FX I's delay 24, FX II's lush 26) leave 28, a track's delay (24) beside them; FX I's delay and FX II's
- * largest reverb (32) leave 22. A slot that finds none passes dry */
+ * pool over in that order. 74 blocks (four reserved for DJFX's static ring buffer): the default sends (FX I's delay 24,
+ * FX II's lush 26) leave 24, a track's delay (24) beside them; FX I's delay and FX II's largest reverb (32) leave 18.
+ * A slot that finds none passes dry */
 #if FM1B_SD
 #include "../diag.h"
-#define EFX_NB (69 - LOOM_DIAG)                  /* the card build: 8 KB to the card's own (fm1-base's SD card and FatFs,
-                                                  * card.c's reads, the voices' and the kits' streams); its streams' rings
-                                                  * come from here too; a development build one block fewer, for its
-                                                  * diagnostics (LOOM_DIAG), 2026-12-10) */
+#define EFX_NB (65 - LOOM_DIAG)                  /* card build: also reserves four blocks for DJFX */
 #else
-#define EFX_NB 78
+#define EFX_NB 74
 #endif
 #define EFX_INS_N 1024                           /* int16 a block (2 KB) */
 extern int16_t efx_pool[EFX_NB][EFX_INS_N];

@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: MPL-2.0
  * Copyright (C) 2026 Charles Vestal */
-/* LOOM-8's user sample bank over USB-MIDI SysEx (tools/loom_samples.py): F0 7D 46 4C cmd args.. F7, the
+/* Monster Machine's user sample bank over USB-MIDI SysEx (tools/loom_samples.py): F0 7D 46 4C cmd args.. F7, the
  * the framing X0X's and Felucca's editors also speak, 7-bit bytes, data packed 7 to 8 (a byte of high bits, then up
  * to seven bytes).
  * One bank (slot 0), 200 KB over two flash windows (dsp/sample.h SMP_REG*); an offset is virtual, through the
  * windows end to end: a 2048-byte header (at 0xC1000), then the data.
- *   INFO        1                    -> "LOOM-8 <version>", 0 0 0 0 0 0
+ *   INFO        1                    -> "Monster Machine <version>", 0 0 0 0 0 0
  *   SMP_BEGIN  11 slot               -> slot, rc     the bank's user samples vanish, its first sector is erased
  *   SMP_WRITE  12 slot off3 data     -> slot, off3, rc    256 bytes (packed) at off (>= 2048, 256-aligned) of the
  *                                       bank; a 4 KB boundary (a sector of a window) is erased first
@@ -41,7 +41,7 @@
  *   SOUND      28 trk pre_lo pre_hi  -> trk, NPRESETS (2 bytes, 7 bits), the preset's engine, its name: factory preset
  *                                       pre (14 bits) put on track trk (0-based), which is selected (USB MIDI in
  *                                       plays it); pre past the table: only the count. tools/preset_prof.py
- *   USER_PUT   29 slot fmt2 data     -> slot, rc     a user preset (U1..U16: slot 0..15) as LOOM-8 saves one, in
+ *   USER_PUT   29 slot fmt2 data     -> slot, rc     a user preset (U1..U16: slot 0..15) as Monster Machine saves one, in
  *                                       presets format fmt (2 bytes, 7 bits, low first; any this build loads, an
  *                                       older one made one now as the flash's: project.c user_preset_from), its
  *                                       bytes packed (preset_len(fmt) of them), saved at once. A preset pack is a
@@ -50,7 +50,7 @@
  *   USER_NAMES 30 from              -> from, k, NUSER_PRESETS, then k names (0-terminated; "" an empty slot) of
  *                                       the user presets from .. from + k - 1, k at most 16 (the presets page:
  *                                       app/web/presets/)
- *   KIT_PUT    31 slot fmt2 data     -> slot, rc     a user kit (K1..K8: slot 0..7) as LOOM-8 saves one (KIT_LEN
+ *   KIT_PUT    31 slot fmt2 data     -> slot, rc     a user kit (K1..K8: slot 0..7) as Monster Machine saves one (KIT_LEN
  *                                       bytes from presets format 17, KIT_LEN16 before), packed; made this format's
  *                                       and saved (project.c kit_put). rc as USER_PUT's; 5 not a kit
  *   USER_GET   32 slot               -> slot, rc, fmt2, data    user preset slot as saved (packed); rc 1 none there
@@ -245,9 +245,9 @@ static int smp_frame(const uint8_t *p, uint32_t n)
     switch (cmd) {
     case SB_INFO: {
 #if LOOM_CARD
-        const char *nm = "LOOM-8 SD " APP_VERSION;   /* (the samples page sends the card build to its own page) */
+        const char *nm = "Monster Machine SD " APP_VERSION;
 #else
-        const char *nm = "LOOM-8 " APP_VERSION;
+        const char *nm = "Monster Machine " APP_VERSION;
 #endif
         for (i = 0; nm[i] && i < 24u; i++)
             rp_byte((uint8_t)nm[i]);

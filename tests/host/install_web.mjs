@@ -1,23 +1,23 @@
 // SPDX-License-Identifier: MPL-2.0
-// The installer's steps for LOOM-8 (app/web/install_app.js on app/web/samples/loom_samples.js, assembled as
+// The installer's steps for Monster Machine (app/web/install_app.js on app/web/samples/loom_samples.js, assembled as
 // tools/make_pages.py assembles them for fm1-base's web/installer.html APP) against a simulated FM-1 on a Web MIDI
 // shaped port, speaking app/samples.c's commands (PING 25, SINFO 15, READ 17, BEGIN 11, WRITE 12, HDR 16, END 13):
-//   1. an old LOOM-8's bank (version 2) with room: nothing asked; after, the user's samples first, kept byte for byte
+//   1. an old Monster Machine's bank (version 2) with room: nothing asked; after, the user's samples first, kept byte for byte
 //      (their checkpoints every 128), then the factory set, marked; user 1 and 2 still theirs
 //   2. no room as they are: asked; "Make room": the 32 kHz one put at 22 kHz, the other kept; it all fits
 //   3. no room even at 11 kHz: asked, "Install without them": nothing sent
-//   4. no LOOM-8 answering before (another firmware, or an old one): looked at after, from the one installed
+//   4. no Monster Machine answering before (another firmware, or an old one): looked at after, from the one installed
 //   5. the factory set already there: nothing asked, nothing sent; "Cancel" before: the install stops (false)
 //   6. a bank from 0.18 (made for 216 KB) too full for 0.19's 200 KB, the set in it: asked; "Make room": the 32 kHz
 //      sample at 22 kHz, the set kept; "Install without my samples": the set alone
 //   8. a bank that can't be read (before, after or both): nothing is written, and it says so; a good read after a
 //      failed one, and a really empty bank, get the set
-//   9. readBank: only a count of 0 is an empty bank; every bank a LOOM-8 since 0.5 plays is read (version 2, 0.18's
+//   9. readBank: only a count of 0 is an empty bank; every bank a Monster Machine since 0.5 plays is read (version 2, 0.18's
 //      216 KB over its three windows, the same one seen by 0.19), and a damaged one is an error
-//  10. LOOM-8 SD's installer (app/web/install_card.js, assembled by tools/make_pages.py card_js) from a standard LOOM-8:
+//  10. Monster Machine SD's installer (app/web/install_card.js, assembled by tools/make_pages.py card_js) from a standard Monster Machine:
 //      its probe for a card build is not answered, and its first step still ends in seconds (it waited a stat's 300 s)
 //  13. the Sampler onto the m-card, never over a newer one
-//  11. LOOM-8 SD installed on an FM-1 with no m-card: after offers a USB drive; "Choose the drive": LOOM-8's sounds
+//  11. Monster Machine SD installed on an FM-1 with no m-card: after offers a USB drive; "Choose the drive": Monster Machine's sounds
 //      go to the drive picked on the computer (base/tests/fake_drive.mjs), and it says to set USB PORT to host;
 //      "Not now": an error that names both ways
 //   node tests/host/install_web.mjs [PYTHON]
@@ -42,7 +42,7 @@ let bad = 0;
 const check = (what, ok) => { console.log(`  ${ok ? "ok  " : "FAIL"} ${what}`); if (!ok) bad++; };
 const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
 
-// a simulated FM-1 behind a Web MIDI port pair: the bank (virtual offsets), samples.c's answers; quiet: not LOOM-8
+// a simulated FM-1 behind a Web MIDI port pair: the bank (virtual offsets), samples.c's answers; quiet: not Monster Machine
 class Fake {
   constructor(img) {
     this.bank = new Uint8Array(Math.max(L.BANK_SIZE, img ? img.length : 0)).fill(0xFF);   // (0.18's bank: 216 KB)
@@ -52,9 +52,9 @@ class Fake {
     this.quiet = false; this.sent = 0; this.open = false; this.hdr = null;
     const self = this;
     this.ears = new Set();
-    this.input = { name: "LOOM-8 FM-1", state: "connected", open: async () => {}, onmidimessage: null,
+    this.input = { name: "Monster Machine FM-1", state: "connected", open: async () => {}, onmidimessage: null,
       addEventListener: (t, f) => this.ears.add(f), removeEventListener: (t, f) => this.ears.delete(f) };
-    this.output = { name: "LOOM-8 FM-1", state: "connected", open: async () => {}, send(d) { self.recv(d); } };
+    this.output = { name: "Monster Machine FM-1", state: "connected", open: async () => {}, send(d) { self.recv(d); } };
     this.midi = { inputs: new Map([["i", this.input]]), outputs: new Map([["o", this.output]]) };
   }
   count() { const h = L.parseHeader(this.bank.subarray(0, L.BANK_HDR)); return h ? h.count : 0; }
@@ -62,7 +62,7 @@ class Fake {
   recv(d) {
     if (this.quiet) return;
     if (d[1] === 0x7D && d[2] === 0x53 && d[3] === 0x52) {          // the screen reader's HELLO: answered with its name
-      if (d[4] === 1) setTimeout(() => { for (const f of this.ears) f({ data: Uint8Array.from([0xF0, 0x7D, 0x53, 0x52, 1, 1, ..."LOOM-8 0.14\0".split("").map((c) => c.charCodeAt(0)), 0xF7]) }); }, 0);
+      if (d[4] === 1) setTimeout(() => { for (const f of this.ears) f({ data: Uint8Array.from([0xF0, 0x7D, 0x53, 0x52, 1, 1, ..."Monster Machine 0.14\0".split("").map((c) => c.charCodeAt(0)), 0xF7]) }); }, 0);
       return;
     }
     const cmd = d[4], a = d.slice(5, -1), r = this.answer(cmd, a);
@@ -111,7 +111,7 @@ const ui = (answer) => {
   return u;
 };
 
-// an old LOOM-8's bank: version 2 (a checkpoint every 64), n samples of noise at these rates
+// an old Monster Machine's bank: version 2 (a checkpoint every 64), n samples of noise at these rates
 let seed = 7;
 const rnd = () => { seed = (seed * 1103515245 + 12345) >>> 0; return ((seed >>> 8) / 16777216 - 0.5) * 30000; };
 function oldBank(specs) {
@@ -130,7 +130,7 @@ const run = async (dev, answer, before = true) => {
   return { u, st };
 };
 
-console.log("installer: LOOM-8's sounds into the sample bank");
+console.log("installer: Monster Machine's sounds into the sample bank");
 {
   const img = oldBank([["kick2", 9000, 22050], ["loop", 30000, 16000]]);
   const dev = new Fake(img), was = L.keptOf(img);
@@ -142,7 +142,7 @@ console.log("installer: LOOM-8's sounds into the sample bank");
     same(now[0].adpcm, was[0].adpcm) && same(now[1].adpcm, was[1].adpcm) && same(now[1].ckb, was[1].ckb));
   check(`   then the factory set's ${L.NFENT}, marked, as factory.bin has them`,
     h.count === 2 + L.NFENT && now.slice(2).every(L.isFactory) &&
-    same(now[2].adpcm, L.keptOf(FACTORY)[0].adpcm) && u.said.at(-1) === "LOOM-8 is installed, with its sounds.");
+    same(now[2].adpcm, L.keptOf(FACTORY)[0].adpcm) && u.said.at(-1) === "Monster Machine is installed, with its sounds.");
 }
 {
   const img = oldBank([["big", 230000, 32000], ["small", 20000, 16000]]);   // 126 + 11 KB: + the set's 109 does not fit
@@ -168,7 +168,7 @@ console.log("installer: LOOM-8's sounds into the sample bank");
   const dev = new Fake(img);
   const { u } = await run(dev, "cancel", false);
   const now = L.keptOf(dev.image());
-  check("4. no LOOM-8 answering before: looked at after, the set added", u.asked.length === 0 && dev.sent === 1 &&
+  check("4. no Monster Machine answering before: looked at after, the set added", u.asked.length === 0 && dev.sent === 1 &&
     now[0].name === "kick2" && now.length === 1 + L.NFENT);
 }
 {
@@ -184,7 +184,7 @@ console.log("installer: LOOM-8's sounds into the sample bank");
 const WRITES = { 11: "BEGIN", 12: "WRITE", 16: "HDR", 13: "END", 14: "ERASE" };
 const wrote = (dev) => Object.entries(WRITES).map(([c, nm]) => [nm, dev.cmds.filter((x) => x === +c).length]).filter((x) => x[1])
   .map(([nm, n]) => `${nm} x${n}`).join(", ");
-{ // 8. a bank that can't be read; before and after: what goes wrong then ("none": no LOOM-8 running; null: nothing)
+{ // 8. a bank that can't be read; before and after: what goes wrong then ("none": no Monster Machine running; null: nothing)
   const go = async (before, after, img = oldBank([["kick2", 9000, 22050], ["loop", 30000, 16000]]), mid = () => {}) => {
     const dev = new Fake(img), u = ui("skip");
     dev.quiet = before === "none";
@@ -199,17 +199,17 @@ const wrote = (dev) => Object.entries(WRITES).map(([c, nm]) => [nm, dev.cmds.fil
     } catch (e) { err = e; }
     return { dev, u, st, err, was: img };
   };
-  const TOLD = /^LOOM-8 is installed\. .*couldn't be read.*left as they are.*samples page\.$/;
+  const TOLD = /^Monster Machine is installed\. .*couldn't be read.*left as they are.*samples page\.$/;
   const untouched = (what, { dev, u, st, err, was }) => check(`8. ${what}: nothing is written, nothing asked, and it says why` +
     (wrote(dev) ? ` (it sent ${wrote(dev)}; now ${L.keptOf(dev.image()).filter((x) => !L.isFactory(x)).length} of the user's samples)` : "") +
     (err ? ` (${err.message})` : TOLD.test(u.said.at(-1)) ? "" : ` ("${u.said.at(-1)}")`),
     !err && st !== false && !wrote(dev) && !u.asked.length && TOLD.test(u.said.at(-1)) && same(dev.bank.subarray(0, was.length), was));
   const KINDS = ["refused", "short", "damaged", "header", "version", "no samples", "length", "info", "count"];
   const none = await Promise.all(KINDS.map((k) => go("none", k))), both = await Promise.all(KINDS.map((k) => go(k, k)));   // (each its own FM-1)
-  KINDS.forEach((k, i) => untouched(`no LOOM-8 before, a read that fails after (${k})`, none[i]));
+  KINDS.forEach((k, i) => untouched(`no Monster Machine before, a read that fails after (${k})`, none[i]));
   KINDS.forEach((k, i) => untouched(`a read that fails before and after (${k})`, both[i]));
   {
-    // LOOM-8 answers when it has started, is away for the read, and is back for the write
+    // Monster Machine answers when it has started, is away for the read, and is back for the write
     const r = await go("none", null, undefined, (dev) => {
       let mine = null, times = 0;
       Object.defineProperty(dev.input, "onmidimessage", { get: () => mine, set(f) {
@@ -217,9 +217,9 @@ const wrote = (dev) => Object.entries(WRITES).map(([c, nm]) => [nm, dev.cmds.fil
         if (f === null && !times++) { dev.quiet = true; setTimeout(() => { dev.quiet = false; }, 2000); }
       } });
     });
-    untouched("no LOOM-8 before, and after, away just when it's to be read", r);
+    untouched("no Monster Machine before, and after, away just when it's to be read", r);
   }
-  for (const [k, what] of [["refused", "a read that fails before"], ["no ping", "a LOOM-8 that answers its name but not its samples before"]]) {
+  for (const [k, what] of [["refused", "a read that fails before"], ["no ping", "a Monster Machine that answers its name but not its samples before"]]) {
     const r = await go(k, null, oldBank([["kick2", 9000, 22050]]), (dev) => {
       dev.count = () => 0;                           // (0.19's windows don't take a fuller bank from 0.18: it says none)
     });
@@ -229,12 +229,12 @@ const wrote = (dev) => Object.entries(WRITES).map(([c, nm]) => [nm, dev.cmds.fil
     const { dev, u, err, was } = await go(k, null), now = L.keptOf(dev.image()), old = L.keptOf(was);
     check(`8. a read that fails before (${k}) and works after: the user's samples kept byte for byte, the set added`, !err && dev.sent === 1 &&
       !u.asked.length && now.length === 2 + L.NFENT && now.slice(0, 2).every((x, i) => x.name === old[i].name && same(x.adpcm, old[i].adpcm)) &&
-      now.slice(2).every(L.isFactory) && u.said.at(-1) === "LOOM-8 is installed, with its sounds.");
+      now.slice(2).every(L.isFactory) && u.said.at(-1) === "Monster Machine is installed, with its sounds.");
   }
   for (const b of [null, "none"]) {
     const { dev, u, err } = await go(b, null, null), now = L.keptOf(dev.image());
-    check(`8. a really empty bank (${b ? "no LOOM-8 before" : "read before"}): gets the set`, !err && dev.sent === 1 && now.length === L.NFENT &&
-      now.every(L.isFactory) && u.said.at(-1) === "LOOM-8 is installed, with its sounds.");
+    check(`8. a really empty bank (${b ? "no Monster Machine before" : "read before"}): gets the set`, !err && dev.sent === 1 && now.length === L.NFENT &&
+      now.every(L.isFactory) && u.said.at(-1) === "Monster Machine is installed, with its sounds.");
   }
 }
 { // 9. readBank
@@ -242,7 +242,7 @@ const wrote = (dev) => Object.entries(WRITES).map(([c, nm]) => [nm, dev.cmds.fil
     const link = { req: async (cmd, a) => dev.answer(cmd, a), retry: async (cmd, a) => dev.answer(cmd, a) };
     try { return { img: await L.readBank(link) }; } catch (e) { return { err: e.message }; }
   };
-  // a LOOM-8's flash: the bank in its windows (dsp/sample.h SMP_REG*: the third only until 0.18), read through them as
+  // a Monster Machine's flash: the bank in its windows (dsp/sample.h SMP_REG*: the third only until 0.18), read through them as
   // samples.c SMP_READ does, refused past the bank
   const NEW = [[0xC1000, 0x1B000], [0xE5000, 0x17000]], OLD = [...NEW, [0x93000, 0x4000]];
   class Flash extends Fake {
@@ -332,7 +332,7 @@ const wrote = (dev) => Object.entries(WRITES).map(([c, nm]) => [nm, dev.cmds.fil
     JSON.stringify(now2[1].cuts) === JSON.stringify([0, 65536 - 20000]) && same(now2[1].adpcm, L.keptOf(img2)[1].adpcm) &&
     now2.slice(2).length === L.NFENT);
 }
-{ // 10. LOOM-8 SD's installer, from a standard LOOM-8: before ends in seconds, the user's samples offered for the card
+{ // 10. Monster Machine SD's installer, from a standard Monster Machine: before ends in seconds, the user's samples offered for the card
   const src = execFileSync(PY, ["-c", `import sys; sys.path.insert(0, "tools"); sys.argv = ["x"]
 import make_pages; sys.stdout.write(make_pages.card_js("install_card.js"))`], { maxBuffer: 1 << 24 }).toString();
   const CARD = new Function(PORTS + "\n" + src + "\nreturn { before };")();
@@ -341,21 +341,21 @@ import make_pages; sys.stdout.write(make_pages.card_js("install_card.js"))`], { 
     const dev = new Fake(img), u = ui(goOn), t0 = Date.now();
     const st = await Promise.race([CARD.before(dev.midi, u), new Promise((r) => setTimeout(() => r("timeout"), 20000))]);
     const ms = Date.now() - t0;
-    check(`10. LOOM-8 SD's installer from a standard LOOM-8, ${what}: its first step ends in ${ms} ms, ${asked} question`,
+    check(`10. Monster Machine SD's installer from a standard Monster Machine, ${what}: its first step ends in ${ms} ms, ${asked} question`,
       st !== "timeout" && ms < 8000 && u.asked.length === asked && /runs the standard/.test(u.asked[0].title));
   }
   {   // cancelled at the crossing's question: nothing is written
     const u = ui("cancel");
     const st = await CARD.before(new Fake(null).midi, u);
-    check("10. LOOM-8 SD's installer over the standard build, cancelled at its warning: no install", st === false && u.asked.length === 1);
+    check("10. Monster Machine SD's installer over the standard build, cancelled at its warning: no install", st === false && u.asked.length === 1);
   }
-  {   // the standard installer over LOOM-8 SD (its port's name): warned, and cancel stops it
+  {   // the standard installer over Monster Machine SD (its port's name): warned, and cancel stops it
     const dev = new Fake(null);
-    for (const p of dev.midi.inputs.values()) p.name = "LOOM-8 SD FM-1";
+    for (const p of dev.midi.inputs.values()) p.name = "Monster Machine SD FM-1";
     const u = ui("cancel");
     const st = await APP.before(dev.midi, u);
-    check("10. the standard installer over LOOM-8 SD: warned that its open project goes, cancel stops it",
-      st === false && u.asked.length === 1 && /runs LOOM-8 SD/.test(u.asked[0].title) && /project that is\s+open/.test(u.asked[0].body));
+    check("10. the standard installer over Monster Machine SD: warned that its open project goes, cancel stops it",
+      st === false && u.asked.length === 1 && /runs Monster Machine SD/.test(u.asked[0].title) && /project that is\s+open/.test(u.asked[0].body));
   }
 }
 { // 11. no m-card in the FM-1: a USB drive filled on the computer instead
@@ -372,13 +372,13 @@ import make_pages; sys.stdout.write(make_pages.card_js("install_card.js"))`], { 
     if (n === "index.json") return { ok: true, json: async () => index };
     return snd[n] ? { ok: true, arrayBuffer: async () => snd[n].slice().buffer } : { ok: false, status: 404 };
   };
-  // LOOM-8 SD with no card: every card request (the update framing, fm1files.js) answered 1, "no card"
+  // Monster Machine SD with no card: every card request (the update framing, fm1files.js) answered 1, "no card"
   const unpack = (pkt) => { const u = []; let acc = 0, nb = 0; for (let i = 1; i < pkt.length - 1; i++) { acc |= (pkt[i] & 0x7F) << nb; nb += 7; if (nb >= 8) { u.push(acc & 0xFF); acc >>= 8; nb -= 8; } } return u; };
   const frame = (cmd, body) => { let sm = 0; for (const b of body) sm += b; const m = [0, 0x59, cmd, body.length, 0, 0, ...body, ~sm & 0xFF], out = [0xF0]; let acc = 0, nb = 0;
     for (const b of m) { acc |= b << nb; nb += 8; while (nb >= 7) { out.push(acc & 0x7F); acc >>= 7; nb -= 7; } } if (nb) out.push(acc & 0x7F); out.push(0xF7); return out; };
   const noCard = () => {
-    const input = { name: "LOOM-8 card FM-1", state: "connected", open: async () => {}, onmidimessage: null };
-    const output = { name: "LOOM-8 card FM-1", state: "connected", open: async () => {}, send(d) {
+    const input = { name: "Monster Machine card FM-1", state: "connected", open: async () => {}, onmidimessage: null };
+    const output = { name: "Monster Machine card FM-1", state: "connected", open: async () => {}, send(d) {
       const u = unpack(d);
       if (u[0] === 0 && u[1] === 0x59 && u[2] >= 0x70 && u[2] <= 0x76)
         setTimeout(() => input.onmidimessage && input.onmidimessage({ data: Uint8Array.from(frame(u[2], [1])) }), 0);
@@ -391,7 +391,7 @@ import make_pages; sys.stdout.write(make_pages.card_js("install_card.js"))`], { 
   let err = null;
   try { await CARD.after(noCard(), u, {}); } catch (e) { err = e; }
   const tree = drive.tree().join();
-  check(`11. no m-card, "Choose the drive": LOOM-8's sounds on the drive (${tree}), USB PORT to host said` + (err ? ` (${err.message})` : ""),
+  check(`11. no m-card, "Choose the drive": Monster Machine's sounds on the drive (${tree}), USB PORT to host said` + (err ? ` (${err.message})` : ""),
     !err && u.asked.length === 1 && u.asked[0].choices.join() === "drive,skip" && /no m-card/.test(u.asked[0].body) &&
     tree === "FM1/FM-1_16/FACTORY/9hh.csp 700,FM1/FM-1_16/FACTORY/kick.wav 3000" && /set USB PORT to host/.test(u.said.at(-1)));
   const u2 = ui("skip");
@@ -402,8 +402,8 @@ import make_pages; sys.stdout.write(make_pages.card_js("install_card.js"))`], { 
   // 13. a card that can't be read (status 3) until the FM-1 has been off: asked, then its sounds offered as ever
   const unreadable = (bad) => {
     let lists = 0;
-    const input = { name: "LOOM-8 card FM-1", state: "connected", open: async () => {}, onmidimessage: null };
-    const output = { name: "LOOM-8 card FM-1", state: "connected", open: async () => {}, send(d) {
+    const input = { name: "Monster Machine card FM-1", state: "connected", open: async () => {}, onmidimessage: null };
+    const output = { name: "Monster Machine card FM-1", state: "connected", open: async () => {}, send(d) {
       const u = unpack(d);
       if (u[0] === 0 && u[1] === 0x59 && u[2] >= 0x70 && u[2] <= 0x76)
         setTimeout(() => input.onmidimessage && input.onmidimessage({ data: Uint8Array.from(frame(u[2],
@@ -418,12 +418,12 @@ import make_pages; sys.stdout.write(make_pages.card_js("install_card.js"))`], { 
     let er = null;
     try { await CARD.after(unreadable(bad), q, {}); } catch (e) { er = e; }
     check(`13. a card that can't be read, ${what}: ${q.asked.length} asked` + (er ? ` (${er.message})` : ""),
-      q.asked.length === asked && /off and on/.test(q.asked[0].title) && (ok ? !er : !!er && /Add LOOM-8's sounds/.test(er.message)));
+      q.asked.length === asked && /off and on/.test(q.asked[0].title) && (ok ? !er : !!er && /Add Monster Machine's sounds/.test(er.message)));
   }
   // 12. a card in the m-card: asked first; "Choose a USB drive…": the drive filled, not the card
   const withCard = () => {
-    const input = { name: "LOOM-8 card FM-1", state: "connected", open: async () => {}, onmidimessage: null };
-    const output = { name: "LOOM-8 card FM-1", state: "connected", open: async () => {}, send(d) {
+    const input = { name: "Monster Machine card FM-1", state: "connected", open: async () => {}, onmidimessage: null };
+    const output = { name: "Monster Machine card FM-1", state: "connected", open: async () => {}, send(d) {
       const u = unpack(d);
       if (u[0] === 0 && u[1] === 0x59 && u[2] >= 0x70 && u[2] <= 0x76)   // (LIST: an empty root; the rest: never asked)
         setTimeout(() => input.onmidimessage && input.onmidimessage({ data: Uint8Array.from(frame(u[2], u[2] === 0x70 ? [0, 0xFF, 0xFF] : [3])) }), 0);

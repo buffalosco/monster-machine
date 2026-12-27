@@ -9,11 +9,11 @@ set -e
 cd "$(dirname "$0")/.."
 V="${1:?usage: tools/publish_pages.sh VERSION}"
 PY="${PYTHON:-python3}"
-PKG="app/build/loom-$V.fwsc"
+PKG="app/build/monstermachine-$V.fwsc"
 [ -f "$PKG" ] || { echo "no $PKG: run ./build.sh --release $V first"; exit 1; }
-CARD="app/build/loom-card-$V.fwsc"                 # the card build's (install/card/): every release has one
+CARD="app/build/monstermachine-card-$V.fwsc"       # the card build's (install/card/): every release has one
 [ -f "$CARD" ] || { echo "no $CARD: run ./build.sh --card --release $V first"; exit 1; }
-# LOOM-8 SD's browser build first (the export page's card.wasm: an SD project played with its card's samples), kept
+# Monster Machine SD's browser build first (the export page's card.wasm: an SD project played with its card's samples), kept
 # apart: the standard build's goes to the same app/build/emu
 LOOM_CARD=1 PYTHON="$PY" "$PY" base/tools/build.py app --web --release "$V"
 mkdir -p build/card-emu && cp app/build/emu/app.wasm build/card-emu/app.wasm
@@ -25,7 +25,7 @@ if [ -n "${SITE_PASSWORD:-}" ]; then
     SALT="$(openssl rand -hex 16)"
     (cd build/pages && find . -name '*.html' | while read -r f; do
         STATICRYPT_PASSWORD="$SITE_PASSWORD" npx --yes staticrypt@3 "$f" -c false -s "$SALT" --short --remember 0 \
-            --template-title "LOOM-8" --template-instructions "LOOM-8 is not out yet: the password, please." \
+            --template-title "Monster Machine" --template-instructions "Monster Machine is not out yet: the password, please." \
             --template-button "OPEN" --template-color-primary "#c8306f" --template-color-secondary "#f4f3f1" \
             -d "$(dirname "$f")" >/dev/null
     done)
@@ -37,7 +37,7 @@ cd build/pages
 rm -rf .git
 git init -q -b gh-pages
 git add -A
-git commit -q -m "Site for LOOM-8 $V (from $SHA)"
+git commit -q -m "Site for Monster Machine $V (from $SHA)"
 git push -q -f "$REMOTE" gh-pages
 rm -rf .git
 # ask GitHub Pages to build it now: a push alone has left the first deploy stuck on "building"

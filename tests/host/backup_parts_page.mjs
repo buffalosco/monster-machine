@@ -24,7 +24,7 @@ await page.goto(pathToFileURL(join(OUT, "index.html")).href);
 await page.evaluate(({ three, bank }) => {
   access = {};                                   // (no Web MIDI here)
   const link = { close() {} }, B = (a) => Uint8Array.from(a);
-  PB.find = async () => ({ link, id: "FM-1_10004300", name: "LOOM-8 FM-1" });
+  PB.find = async () => ({ link, id: "FM-1_42004300", name: "Monster Machine FM-1" });
   PB.backup = async () => ({ image: B(three), flags: 0 });
   PB.restore = async (l, image) => { window.sent = Array.from(image); return 0; };
   const P = EXTRAS.parts, save = P.save;
@@ -44,7 +44,7 @@ check("project 1 picked: its own slot offered first", (await page.locator("#part
 await page.selectOption("#partTo", "2");
 await page.click("#restore");
 const q = await text("#askText");
-check(`asked: ${q}`, /Replace project 3 on LOOM-8 with project 1/.test(q) && /stay as they are/.test(q) && (await text("#askYes")) === "Replace project 3");
+check(`asked: ${q}`, /Replace project 3 on Monster Machine with project 1/.test(q) && /stay as they are/.test(q) && (await text("#askYes")) === "Replace project 3");
 await page.screenshot({ path: join(OUT, "restore.png"), fullPage: true });
 await page.click("#askYes");
 await page.waitForFunction(() => /^Done/.test(document.querySelector("#status").textContent));
@@ -55,7 +55,7 @@ await page.selectOption("#savePart", "0");
 const [dl] = await Promise.all([page.waitForEvent("download"), page.click("#backup")]);
 await dl.saveAs(join(OUT, "one.loom8"));
 await page.waitForFunction(() => /It holds project 1/.test(document.querySelector("#status").textContent));
-check(`saved: ${dl.suggestedFilename()}; ${await text("#status")}`, /^loom-8-project-1-\d{4}-\d\d-\d\d\.loom8$/.test(dl.suggestedFilename()));
+check(`saved: ${dl.suggestedFilename()}; ${await text("#status")}`, /^monster-machine-project-1-\d{4}-\d\d-\d\d\.loom8$/.test(dl.suggestedFilename()));
 await open("one.loom8");
 check(`opened again: ${await text("#fileInfo")}`, (await page.locator("#partFrom option").count()) === 1 && (await page.locator("#partTo").isVisible()));
 await page.setViewportSize({ width: 375, height: 800 });

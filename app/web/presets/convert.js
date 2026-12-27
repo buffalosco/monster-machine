@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 // Copyright (C) 2026 Charles Vestal
-// Juno-106 and Prophet-5 (Rev 4) patches as LOOM-8 knit presets, in the browser: tools/juno_import.py's and
+// Juno-106 and Prophet-5 (Rev 4) patches as Monster Machine knit presets, in the browser: tools/juno_import.py's and
 // tools/prophet_import.py's convert(), line for line (Python's rounding too: the same values; tests/host/convert_web.mjs
-// checks every patch of a bank against them), and a preset's bytes made from their parameters as LOOM-8 makes one
+// checks every patch of a bank against them), and a preset's bytes made from their parameters as Monster Machine makes one
 // (the tables, T: the simulator's webtables, tools/make_pages.py: knit's defaults, the layout, the names). The curves and
 // what each control becomes are the tools' (and their sources: Saadet's, Kerem Kilic, MPL-2.0).
 
@@ -212,7 +212,7 @@ export function convertProphet(p) {
   return { out, notes };
 }
 
-// ---- a preset's bytes (LOOM-8's user_preset_t) from a converter's parameters, on knit's defaults as LOOM-8 sets them
+// ---- a preset's bytes (Monster Machine's user_preset_t) from a converter's parameters, on knit's defaults as Monster Machine sets them
 // (an engine change: sound_default), each value as the simulator's knob takes it (a list's name, or a number; osc 2's
 // wave sets its shape where the wave sits, ui.c set_tp)
 function valueOf(T, name, v) {

@@ -84,13 +84,15 @@ void fx_pick_slot(int pick, const uint8_t e[4], int width, int wobble, int smear
  * 0 / 1: a hit pumps by its velocity (0.5 .. 1 of the depth) or always fully. */
 enum { MS_EQ_LO, MS_EQ_MID, MS_EQ_HI, MS_CLIP, MS_CTYPE, MS_CAMT, MS_CTONE, MS_CMIX,
        MS_PERC, MS_MEL, MS_COMP, MS_PUMP, MS_PUMP_BY, MS_PUMP_REL, MS_PUMP_ACC, MS_LEVEL,
-       MS_CK3, MS_CX1, MS_CX2, MS_CX3, MS_CX4, MS_DFILT, MS_MELF, MS_MFILT, MS_FRES, NMS };
+       MS_CK3, MS_CX1, MS_CX2, MS_CX3, MS_CX4, MS_DFILT, MS_MELF, MS_MFILT, MS_FRES, MS_VINYL, NMS };
                                                         /* (the slot: MS_CTYPE effect, MS_CAMT, MS_CTONE, MS_CK3 its
                                                          * knobs, MS_CMIX its mix, MS_CX1..4 its extras; the filter
                                                          * page: MS_DFILT the drums', MS_MELF the melodic group's,
-                                                         * MS_MFILT the mix's, MS_FRES their resonance) */
+                                                         * MS_MFILT the mix's, MS_FRES their resonance; MS_VINYL
+                                                         * the global Vinyl Sim amount, 0..100) */
 #define MS_NMS29 16                   /* (format 29's values: up to MS_LEVEL) */
 #define MS_NMS30 21                   /* (format 30's: up to the slot's extras) */
+#define MS_NMS40 25                   /* format 40: before VINYL */
 typedef struct master master_t;
 /* the master filter (the page Master Filter, format 31; three since 33): DJ filters on the drums (MS_DFILT: every
  * kit's pair and its two sends, before they meet the rest: master_group_filter, the engine's), on the melodic group

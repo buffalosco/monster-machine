@@ -260,7 +260,7 @@ def main():
     out = Path(a[2]).resolve()
     out.mkdir(parents=True, exist_ok=True)
     progs = [program_of(s) for s in opt["--patches"].split(",")] if "--patches" in opt else sorted(bank)
-    host = ROOT / "app/build/host/loom_host"
+    host = ROOT / "app/build/host/monstermachine_host"
     if not host.exists():
         sys.exit("juno_import: build the host simulator first (./build.sh --host)")
     py = os.environ.get("PYTHON", "/opt/homebrew/bin/python3.14")

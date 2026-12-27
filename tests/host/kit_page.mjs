@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // The samples page's kit maker (app/web/samples/index.html, kit.js) in a headless Chrome, against a stand-in FM-1 in
 // the page (answering as samples.c does): connect, the keys as the kit to start from has them, a drum model, one of
-// LOOM-8's sounds and a new file on three keys, a name, Save: the samples sent first, then the kit (KIT_PUT) into the
+// Monster Machine's sounds and a new file on three keys, a name, Save: the samples sent first, then the kit (KIT_PUT) into the
 // first empty user kit, each key as chosen; a user kit to start from (KIT_GET); the layout at 375 px, axe.
 // Silent and offline, as tests/host/slices_page.mjs: no audio, no MIDI, no other hosts. Screenshots in build/kit_page/.
 //   node tests/host/kit_page.mjs [PYTHON]     (Playwright and axe-core: ../fm1-reader/tools/a11y; without: skipped)

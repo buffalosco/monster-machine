@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-// LOOM-8's user sample bank in the browser: tools/loom_samples.py and tools/sampleio.py (its numpy path) as plain
+// Monster Machine's user sample bank in the browser: tools/loom_samples.py and tools/sampleio.py (its numpy path) as plain
 // functions, so the samples page (app/web/samples/index.html) builds the bank the command line builds: the same
 // layout and header byte for byte, the same sound within a rounding (numpy sums a convolution in its own order).
 // tests/host/samples_web.mjs checks it against loom_samples.py. Copyright (C) 2026 Charles Vestal.
@@ -570,12 +570,12 @@ export function keptOf(img) {
   });
 }
 
-// a LOOM-8 backup file (.loom8: fm1-base's backup, its CRC, then its sections: a 4-letter tag, u32 length, the bytes,
+// a Monster Machine backup file (.loom8: fm1-base's backup, its CRC, then its sections: a 4-letter tag, u32 length, the bytes,
 // u32 CRC-32) -> its sample bank's image (section LSMP), null when it holds none; throws on another file or a damaged
 // one. The samples page adds the user's samples in it (a backup whose bank no longer fits: the user picks)
 export function backupBank(buf) {
   const u16 = (o) => buf[o] | buf[o + 1] << 8, u32 = (o) => (buf[o] | buf[o + 1] << 8 | buf[o + 2] << 16 | buf[o + 3] << 24) >>> 0;
-  if (buf.length < 20 || String.fromCharCode(buf[0], buf[1], buf[2], buf[3]) !== "LM8B") throw new Error("isn't a LOOM-8 backup");
+  if (buf.length < 20 || String.fromCharCode(buf[0], buf[1], buf[2], buf[3]) !== "LM8B") throw new Error("isn't a Monster Machine backup");
   let pos = 16;
   for (let k = u16(6); k > 0; k--) {
     if (pos + 8 > buf.length) throw new Error("is cut short");
@@ -629,14 +629,14 @@ export class Link {
   }
   close() { this.input.onmidimessage = null; }
 }
-// ---- finding LOOM-8 as the installer and the backup page find FM-1s (fm1-base's web/fm1ports.js): every port is
+// ---- finding Monster Machine as the installer and the backup page find FM-1s (fm1-base's web/fm1ports.js): every port is
 // asked the screen reader's HELLO, whatever it is called (Windows keeps an earlier firmware's name, or numbers it), and
-// LOOM-8 is the one that answers with its name ("LOOM-8 0.14"); only it is sent LOOM-8's own SysEx. Never a Bluetooth
+// Monster Machine is the one that answers with its name ("Monster Machine 0.14"); only it is sent Monster Machine's own SysEx. Never a Bluetooth
 // MIDI port: the samples go over USB.
 const BLUETOOTH_RE = /bluetooth/i;
-const IS_LOOM = (fw) => /^LOOM-8(\s|$)/.test(fw || "");
-// midi as fm1ports.js pairs its ports, but an output Windows names apart from its input ("LOOM-8 FM-1" in,
-// "MIDIOUT2 (LOOM-8 FM-1)" out) shown under its input's name
+const IS_LOOM = (fw) => /^Monster Machine(\s|$)/.test(fw || "");
+// midi as fm1ports.js pairs its ports, but an output Windows names apart from its input ("Monster Machine FM-1" in,
+// "MIDIOUT2 (Monster Machine FM-1)" out) shown under its input's name
 function paired(midi) {
   const ins = livePorts(midi.inputs), outs = livePorts(midi.outputs);
   const apart = /^MIDI(?:IN|OUT)\d*\s*\(/i;
@@ -650,8 +650,8 @@ function paired(midi) {
   }
   return { inputs: midi.inputs, outputs };
 }
-// the FM-1 running LOOM-8 among midi's ports -> { link, loom, others, fm1 }: link a Link to it (it answered SB_PING
-// within wait ms), or null; then loom: a LOOM-8 that answered HELLO but not PING, others: the other firmwares that
+// the FM-1 running Monster Machine among midi's ports -> { link, loom, others, fm1 }: link a Link to it (it answered SB_PING
+// within wait ms), or null; then loom: a Monster Machine that answered HELLO but not PING, others: the other firmwares that
 // answered ("X0X 1.2"), fm1: a port with an FM-1's usual name that answered nothing (update mode, M-VAVE's firmware,
 // or held by another app)
 export async function seekLink(midi, wait = 1000) {
@@ -666,15 +666,15 @@ export async function seekLink(midi, wait = 1000) {
   res.fm1 = pairs(view).some((p) => usualName(p.name) && !BLUETOOTH_RE.test(p.name) && !got.some((g) => g.input === p.input));
   return res;
 }
-// the FM-1 running LOOM-8 among midi's ports (it answers SB_PING); null: none
+// the FM-1 running Monster Machine among midi's ports (it answers SB_PING); null: none
 export async function findLink(midi, wait = 1000) { return (await seekLink(midi, wait)).link; }
-// what to tell the user when seekLink found no LOOM-8 to talk to; page: the page asking (the export page reads too)
+// what to tell the user when seekLink found no Monster Machine to talk to; page: the page asking (the export page reads too)
 export function notFound(res, page = "the samples page") {
-  if (res.loom) return `${res.loom} didn't answer ${page}. Update LOOM-8 on the install page, then connect again.`;
-  if (res.others.length) return `The FM-1 is running ${res.others[0]}, not LOOM-8. Install LOOM-8 on the install page, then connect again.`;
-  if (res.fm1) return "An FM-1 is connected, but LOOM-8 didn't answer. Close other apps that use its MIDI port. If the FM-1 " +
-    "is in update mode, turn it off and on again. If it runs M-VAVE's firmware, install LOOM-8 on the install page.";
-  return "No FM-1 running LOOM-8 found. Connect it by USB, and close other apps that use its MIDI port.";
+  if (res.loom) return `${res.loom} didn't answer ${page}. Update Monster Machine on the install page, then connect again.`;
+  if (res.others.length) return `The FM-1 is running ${res.others[0]}, not Monster Machine. Install Monster Machine on the install page, then connect again.`;
+  if (res.fm1) return "An FM-1 is connected, but Monster Machine didn't answer. Close other apps that use its MIDI port. If the FM-1 " +
+    "is in update mode, turn it off and on again. If it runs M-VAVE's firmware, install Monster Machine on the install page.";
+  return "No FM-1 running Monster Machine found. Connect it by USB, and close other apps that use its MIDI port.";
 }
 const DAMAGED = "The samples from the FM-1 arrived damaged. Check the cable and try again.";
 // SMP_READ, 224 bytes a request
@@ -693,20 +693,20 @@ export async function readBytes(link, off, n, onPart) {
   return out;
 }
 // the bank's image as the FM-1 holds it (header + data), or null when it says it holds none (a count of 0, nothing
-// else: what can't be read must never look empty, or the next write replaces it). Throws on an old LOOM-8, and unless
-// it all agrees, as it does in every LOOM-8 since 0.5 (the first that sends its bank): the count is the header's, the
+// else: what can't be read must never look empty, or the next write replaces it). Throws on an old Monster Machine, and unless
+// it all agrees, as it does in every Monster Machine since 0.5 (the first that sends its bank): the count is the header's, the
 // data fits the bank the header was made for (216 KB until 0.18, still read since when it fits) and has its CRC, over
 // the windows end to end, as the offsets read here are
 const BANK_SIZE_MAX = 0x36000;                    // 216 KB
 export async function readBank(link, onPart) {
   const info = await link.req(15, [0]);
-  if (info[0] !== 2) throw new Error("This LOOM-8 is too old for this page. Update it from the install page, then connect again.");
+  if (info[0] !== 2) throw new Error("This Monster Machine is too old for this page. Update it from the install page, then connect again.");
   if (!(info[5] >= 0)) throw new Error(DAMAGED);  // (cut short: no count)
   if (!info[5]) return null;
   let hdr;
   try { hdr = await readBytes(link, 0, HDR_USED); } catch (e) {
     if (/stopped answering/.test(e.message))
-      throw new Error("This LOOM-8 can't send its samples back to the page. Update it from the install page (0.5-beta or later), then connect again.");
+      throw new Error("This Monster Machine can't send its samples back to the page. Update it from the install page (0.5-beta or later), then connect again.");
     throw e;
   }
   const h = parseHeader(hdr);

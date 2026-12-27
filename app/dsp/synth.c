@@ -128,7 +128,7 @@ static const char *const AMPP_N[4] = {"volume", "pitch", "pan", "insert 1"};
 static const char *const OCT_N[5] = {"-2", "-1", "0", "+1", "+2"};
 static const char *const EF_N[NEF] = {"off", "drive", "rat", "fold", "crush", "ring", "tilt", "tape", "sampler", "lofi",
                                      "tremolo", "phaser", "univibe", "chorus", "juno", "autowah", "delay", "rumble",
-                                     "reverb", "gate"};   /* (dsp/efx.c EFX[]'s names: synth_test checks they agree) */
+                                     "reverb", "gate", "djfx"};   /* (dsp/efx.c EFX[]'s names: synth_test checks they agree) */
 static const char *const SMODE_N[NSM] = {"one-shot", "loop", "reverse", "ping-pong"};
 static const char *const SLICES_N[SL_NCOUNT] = {"4", "8", "16", "32", "custom"};
 static const char *const DFTYPE_N[NDF] = {"off", "lp", "hp", "bp"};

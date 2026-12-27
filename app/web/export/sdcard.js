@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
-// LOOM-8 SD's card for the export page: what a project plays from the FM-1's card, read over USB (fm1-base's
+// Monster Machine SD's card for the export page: what a project plays from the FM-1's card, read over USB (fm1-base's
 // web/fm1files.js CardFiles, its streamed read: ~550 KB/s) and handed to the SD build's wasm as files on its card in
-// memory (render.js boot). LOOM-8 SD's own folder (CS_DIR: /FM1/FM-1_16) whole but its packed copies (PACK: the FM-1
+// memory (render.js boot). Monster Machine SD's own folder (CS_DIR: /FM1/FM-1_16) whole but its packed copies (PACK: the FM-1
 // makes them again); then a project's samples, as its table names them (CS_DIR/TAB/PROJn: base's lib/cards clib.c,
 // records of CLIB_REC bytes, each a whole path), and its instruments (CS_DIR/INST/PROJn: app/lmulti.c, records of
 // MS_PATH bytes, each a .sfz's path) with the samples their regions play (readSfz: app/web/card_samples/sfz.js, as
@@ -25,7 +25,7 @@ function recs(data, rec, max, sizeAt) {
   return out;
 }
 
-// LOOM-8 SD's folder on the card, but its packed copies: [{path, data}]; onPart(bytes, total) as it reads
+// Monster Machine SD's folder on the card, but its packed copies: [{path, data}]; onPart(bytes, total) as it reads
 export async function cardFolder(card, onPart) {
   const files = [];
   const walk = async (dir) => {
@@ -53,7 +53,7 @@ export function projectNeeds(folder, slot) {
            sfz: inst ? recs(inst.data, MS_PATH_B, MS_PATH_B, null) : [] };
 }
 
-// the files a project needs on the card besides LOOM-8 SD's folder: its samples, its instruments' .sfz files and the
+// the files a project needs on the card besides Monster Machine SD's folder: its samples, its instruments' .sfz files and the
 // samples they play, each read once (have: path -> data, the ones read for other projects), no folder listed (the
 // streamed read gives each one's size). A file gone from the card is left out (the FM-1 plays it silent too).
 // on: {status(text), part(bytes, total)}

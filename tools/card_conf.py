@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MPL-2.0
-"""LOOM-8's card build (./build.sh --card: LOOM_CARD=1): fm1.toml's lines it changes, printed for fm1-base's conf_gen
+"""Monster Machine's card build (./build.sh --card: LOOM_CARD=1): fm1.toml's lines it changes, printed for fm1-base's conf_gen
 (base/tools/build.py). Without LOOM_CARD it prints nothing: the standard build is fm1.toml as it is.
 
 The card build (docs/card/STREAMING.md): fm1-base's SD card code (sd = true: FM1B_SD, which app.h keys the card's
-flash map and the card code on), its own package (loom-card.fwsc, identity FM-1_16...), and the app area to 0xB3000:
+flash map and the card code on), its own package (monstermachine-card.fwsc, identity FM-1_16...), and the app area to 0xB3000:
 the project pool's first 10 sectors and the 909 cymbals' 72 KB of the resource region for code (the open project in
 the flash, the others on the card: app/lproj.c; the cymbals packed files on the card, kept whole in the sample cache
 while a kit uses them: app/lcard.c)."""
 import os
 
 if os.environ.get("LOOM_CARD") == "1":
-    print('name = "loom-card"')
+    print('name = "monstermachine-card"')
     print('id_prefix = "FM-1_16"')
-    print('usb_product = "LOOM-8 SD FM-1"')
+    print('usb_product = "Monster Machine SD FM-1"')
     print("sd = true")
     # crash records not kept across power-offs (fm1-base crash_history, off by default): its 2.2 KB of flash for the
     # card sample folder (fm1-base lib/cards/clib.c, 2026-12-06); the crash screen stays
@@ -37,7 +37,7 @@ if os.environ.get("LOOM_CARD") == "1":
     print('resources_what = "the jacquard wavetables and the large text"')
     print("resources_base = 0xB3000")     # (app.h's second APP_RES_BASE)
     # card samples from fm1-base (lib/cards, docs/CARD-SAMPLES.md): the folder /samples, its files by name, a number
-    # a project's sample (LOOM-8's user slots: smp_factory() + j), copies at lower rates for notes pitched up
+    # a project's sample (Monster Machine's user slots: smp_factory() + j), copies at lower rates for notes pitched up
     print("card_samples = true")
     print("card_lower_rates = true")
     # the factory rows as files on the card (CS_DIR/FACTORY, tools/factory_files.py): numbers 32.. (app/lcard.c)

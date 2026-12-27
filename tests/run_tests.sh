@@ -1,9 +1,9 @@
 #!/bin/sh
 # SPDX-License-Identifier: MPL-2.0
-# LOOM-8's tests: the units' own (the synth, the Braids engines, the drumline, the FX, the sequencer, the effects' knobs
+# Monster Machine's tests: the units' own (the synth, the Braids engines, the drumline, the FX, the sequencer, the effects' knobs
 # turned while they play: tests/host/*_test.sh; the DSP's
 # fingerprints when a reference was saved: tests/host/dsp_hash.sh save), the user sample bank's tool, the update path
-# against LOOM-8's package (./build.sh first), the whole app in fm1-base's simulator (tests/scenarios/*.xy: UI,
+# against Monster Machine's package (./build.sh first), the whole app in fm1-base's simulator (tests/scenarios/*.xy: UI,
 # patterns, persistence, backup and restore; screenshots and audio in app/build/scenarios/, the layout audit), and
 # the browser build. Silent: the audio is written to WAV files, never played. fm1-base's own tests (the platform,
 # storage, backup and restore, the installer): base/tests/run_tests.sh.
@@ -28,6 +28,7 @@ run() {
         FAIL=1
     fi
 }
+run host-build sh build.sh --host
 # the factory samples as WAVs, and a user bank from two of them (one at 16 kHz), as tools/loom_samples.py would
 # upload it: its image (tests/scenarios/samples.xy and slice.xy load it) and its SysEx frames (upload.xy plays them
 # through samples.c); the bank tool's own tests (layout over the windows, rates, bounds)
@@ -57,7 +58,7 @@ def x(n): return [int(12000 * math.sin(i * 0.11) * (1 + (i >> 14 & 3)) / 4) for 
 open('build/gen/cuts_sizes.bin', 'wb').write(s.user_bank([('n100', x(100), 53, None, 1, 22050), ('n200', x(200), 53, None, 1, 22050),
     ('n300', x(300), 60, None, 1, 22050), ('sea sunrises', x(240000), 60, None, 4, 4000, 0, [k * 5900 + (k & 1) * 700 for k in range(11)])]))"
 # the units' own tests, written beside them (their WAVs in build/host/)
-for t in cuts live synth braids drumline fx seq chords record miditime factory slew mixmute res sfz; do   # (cstream: fm1-base's cards-stream since 2026-12-07)
+for t in cuts live synth braids drumline fx seq chords coral_chord record miditime factory slew mixmute res sfz; do   # (cstream: fm1-base's cards-stream since 2026-12-07)
     run "$t" sh "tests/host/${t}_test.sh"
 done
 # a track's slice points edited while two threads render them, under sanitizers
@@ -77,11 +78,11 @@ if command -v node >/dev/null 2>&1; then           # the samples page's bank aga
     run backup-web node tests/host/backup_web.mjs "$PY"
     # one project of a backup, on the simulator's own file; the page's choices in Chrome
     mkdir -p "$B/scenarios/onepart_make"
-    run onepart-make $B/host/loom_host tests/scenarios/onepart_make.xy "$B/scenarios/onepart_make"
-    run backup-parts node tests/host/backup_parts.mjs $B/host/loom_host "$B/scenarios/onepart_make/three.bkp" build/gen/user_bank.bin "$PY"
+    run onepart-make $B/host/monstermachine_host tests/scenarios/onepart_make.xy "$B/scenarios/onepart_make"
+    run backup-parts node tests/host/backup_parts.mjs $B/host/monstermachine_host "$B/scenarios/onepart_make/three.bkp" build/gen/user_bank.bin "$PY"
     [ -d ../fm1-reader/tools/a11y/node_modules/playwright ] && \
         run backup-parts-page node tests/host/backup_parts_page.mjs "$B/scenarios/onepart_make/three.bkp" build/gen/user_bank.bin $OUT/bpage "$PY"
-    # the installer's steps (app/web/install_app.js: LOOM-8's sounds into the bank) against a simulated FM-1
+    # the installer's steps (app/web/install_app.js: Monster Machine's sounds into the bank) against a simulated FM-1
     run install-web node tests/host/install_web.mjs "$PY"
 else
     echo "  skip samples-web (no node)"
@@ -91,31 +92,30 @@ if [ -f build/host/dsp_hash.ref ]; then
 else
     echo "  skip dsp-hash (no reference: tests/host/dsp_hash.sh save, before a change)"
 fi
-# the update path, against LOOM-8's package (fm1-base's tests; ./build.sh first)
-if [ -f $B/loom.fwsc ]; then
-    run ota-entry sh -c "$CC -w -o $OUT/ota_test base/tests/ota_test.c && $OUT/ota_test $B/loom.fwsc"
-    run update-loader sh -c "head -c 200000 $B/loom.bin > $OUT/old_app.bin && \
+# the update path, against Monster Machine's package (fm1-base's tests; ./build.sh first)
+if [ -f $B/monstermachine.fwsc ]; then
+    run ota-entry sh -c "$CC -w -o $OUT/ota_test base/tests/ota_test.c && $OUT/ota_test $B/monstermachine.fwsc"
+    run update-loader sh -c "head -c 200000 $B/monstermachine.bin > $OUT/old_app.bin && \
         $PY base/tools/fm1pkg_make.py $OUT/old_app.bin $B/loader/ota.bin $OUT/old.fwsc >/dev/null && \
-        $CC -w -o $OUT/ldr_test base/tests/ldr_test.c && $OUT/ldr_test $OUT/old.fwsc $B/loom.fwsc"
+        $CC -w -o $OUT/ldr_test base/tests/ldr_test.c && $OUT/ldr_test $OUT/old.fwsc $B/monstermachine.fwsc"
 else
-    echo "  skip update path (no $B/loom.fwsc: ./build.sh)"
+    echo "  skip update path (no $B/monstermachine.fwsc: ./build.sh)"
 fi
-run host-build sh build.sh --host
-run core2-handoff "$PY" tests/host/c2_test.py $B/host/loom_host
+run core2-handoff "$PY" tests/host/c2_test.py $B/host/monstermachine_host
 run lookahead sh tests/host/lookahead_test.sh    # (needs the simulator just built)
 run chordhead-speak sh tests/host/chordhead_speak.sh
 run chordline sh tests/host/chordline.sh
 
 # a bank image larger than the bank's windows is refused by the simulator's loader (as the tool and the FM-1 refuse it)
 run bank-too-big sh -c "mkdir -p $OUT/big && head -c 221185 /dev/zero > $OUT/big.bin && \
-    printf 'samples $OUT/big.bin\n' > $OUT/big.xy && ! $B/host/loom_host $OUT/big.xy $OUT/big > $OUT/big.out 2>&1 && \
+    printf 'samples $OUT/big.bin\n' > $OUT/big.xy && ! $B/host/monstermachine_host $OUT/big.xy $OUT/big > $OUT/big.out 2>&1 && \
     grep -q 'larger than' $OUT/big.out"
 run changelog "$PY" tests/host/changelog_test.py
 # the browser build's compiler: zig cc (base/tools/setup_toolchain.sh --only zig)
 have_web() { { [ -x "${ZIG:-}" ] || [ -x base/.toolchain/zig/zig ] || command -v zig >/dev/null 2>&1; } && command -v node >/dev/null 2>&1; }
 if have_web; then   # the browser build, when it can be built
     run emu sh -c "sh build.sh --web >/dev/null && node tests/host/emu_test.mjs $B/emu/app.wasm"
-    # fm1-base's page with LOOM-8's bits, its worklet with the part resample (in time at 48 kHz)
+    # fm1-base's page with Monster Machine's bits, its worklet with the part resample (in time at 48 kHz)
     run emu-page node tests/host/emu_page_test.mjs $B/emu
 else
     echo "  skip emu (no zig or node)"
@@ -123,7 +123,7 @@ fi
 for s in tests/scenarios/*.xy; do
     n=$(basename "$s" .xy)
     rm -rf "$B/scenarios/$n" && mkdir -p "$B/scenarios/$n"
-    run "scenario-$n" $B/host/loom_host "$s" "$B/scenarios/$n"
+    run "scenario-$n" $B/host/monstermachine_host "$s" "$B/scenarios/$n"
 done
 run audition-plain "$PY" tests/host/audition_same.py "$B/scenarios/audition"
 # the WAV export page's render in the browser build: the fixture's backup (export_fixture.xy) restored, its song and a
@@ -142,17 +142,17 @@ run usb-channels "$PY" tests/usbtracks_check.py "$B/scenarios/usbtracks"
 run custom-slice-picture "$PY" tests/customslice_check.py "$B/scenarios/customslice"
 # the Slices page: the slice a key selects is the one heard, held keys always end; its picture, and Engine's, as the
 # stored points say
-run slices-keys "$PY" tests/slices_keys.py $B/host/loom_host "$B/scenarios/slices_keys"
-run slices-picture "$PY" tests/slices_picture.py $B/host/loom_host "$B/scenarios/slices_picture"
+run slices-keys "$PY" tests/slices_keys.py $B/host/monstermachine_host "$B/scenarios/slices_keys"
+run slices-picture "$PY" tests/slices_picture.py $B/host/monstermachine_host "$B/scenarios/slices_picture"
 # a kit's inserts follow a MOD lane, a step's lock and the shared LFO
-run kit-slots "$PY" tests/kitslots.py $B/host/loom_host "$B/scenarios/kitslots"
+run kit-slots "$PY" tests/kitslots.py $B/host/monstermachine_host "$B/scenarios/kitslots"
 # the samples page's kit maker (app/web/samples/kit.js): its data is this build's, and a kit it makes loads as made
-command -v node >/dev/null && run kit-web node tests/host/kit_web.mjs $B/host/loom_host
+command -v node >/dev/null && run kit-web node tests/host/kit_web.mjs $B/host/monstermachine_host
 command -v node >/dev/null && run kit-page node tests/host/kit_page.mjs "$PY"   # (its page in Chrome: skipped without Playwright)
 # every page, engine and type, through the layout audit (tools/layout_sweep.py)
 "$PY" tools/layout_sweep.py build/gen/layout_sweep.xy
 rm -rf "$B/scenarios/layout_sweep" && mkdir -p "$B/scenarios/layout_sweep"
-run layout-sweep $B/host/loom_host build/gen/layout_sweep.xy "$B/scenarios/layout_sweep"
+run layout-sweep $B/host/monstermachine_host build/gen/layout_sweep.xy "$B/scenarios/layout_sweep"
 # the same in large type (Setup > SEL > LARGE TYPE): the script turns it on first, and checks that it is on
 in_large() {
     "$PY" -c "import sys; s = open(sys.argv[1]).read(); assert 'wait 300\\n' in s, 'no wait 300'
@@ -162,21 +162,21 @@ open(sys.argv[2], 'w').write(s.replace('wait 300\\n', 'wait 300\\nexpect large 0
 in_large build/gen/layout_sweep.xy build/gen/layout_sweep_large.xy
 echo 'expect large 1' >> build/gen/layout_sweep_large.xy
 rm -rf "$B/scenarios/layout_sweep_large" && mkdir -p "$B/scenarios/layout_sweep_large"
-run layout-sweep-large $B/host/loom_host build/gen/layout_sweep_large.xy "$B/scenarios/layout_sweep_large"
+run layout-sweep-large $B/host/monstermachine_host build/gen/layout_sweep_large.xy "$B/scenarios/layout_sweep_large"
 # both again on an FM-1 whose resource region is missing (updated, not yet written): the biggest letters and large type
 # are then drawn from the 15 px bold face, in the same layout
 for w in "" _large; do
     n=layout_sweep${w}_nores
     { printf 'res 0\nreboot\nexpect bigface 0\n'; cat build/gen/layout_sweep$w.xy; echo 'expect bigface 0'; } > build/gen/$n.xy
     rm -rf "$B/scenarios/$n" && mkdir -p "$B/scenarios/$n"
-    run "$(echo "$n" | tr _ -)" $B/host/loom_host build/gen/$n.xy "$B/scenarios/$n"
+    run "$(echo "$n" | tr _ -)" $B/host/monstermachine_host build/gen/$n.xy "$B/scenarios/$n"
 done
 # the weave pages with weaves set (the sweep sees them empty), in large type: ARP's Weave, the WEAVE track's own; the
 # MOD track's Lanes page with lanes
 for sc in weavepage weavetrack modtrack; do
     in_large tests/scenarios/$sc.xy build/gen/${sc}_large.xy
     rm -rf "$B/scenarios/${sc}_large" && mkdir -p "$B/scenarios/${sc}_large"
-    run $sc-large $B/host/loom_host build/gen/${sc}_large.xy "$B/scenarios/${sc}_large"
+    run $sc-large $B/host/monstermachine_host build/gen/${sc}_large.xy "$B/scenarios/${sc}_large"
 done
 [ $FAIL -eq 0 ] && echo "all tests passed" || echo "TESTS FAILED"
 exit $FAIL

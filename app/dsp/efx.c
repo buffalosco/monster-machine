@@ -24,11 +24,13 @@ const char *const EFG_NAME[NEFG] = {"", "dirt", "color", "movement", "space"};
 /* the knobs' names, by number (efx_info_t word) */
 enum { W_NONE, W_AMOUNT, W_TONE, W_DISTORT, W_FILTER, W_LEVEL, W_BIAS, W_WHICH, W_DEPTH, W_RATIO, W_PIVOT, W_TILT, W_RATE,
        W_BITS, W_SMOOTH, W_WIDTH, W_PAN, W_FREQ, W_FEEDBACK, W_VIBRATO, W_MODE, W_SENSE, W_RESO, W_DECAY, W_TIME,
-       W_REPEATS, W_FINE, W_WOBBLE, W_SMEAR, W_SIZE, W_DAMP, W_TYPE, W_PATTERN, W_LENGTH, W_VARY, W_SWING, W_STYLE, W_SYNC, NW };
+       W_REPEATS, W_FINE, W_WOBBLE, W_SMEAR, W_SIZE, W_DAMP, W_TYPE, W_PATTERN, W_LENGTH, W_VARY, W_SWING, W_STYLE, W_SYNC,
+       W_CHOP, W_SPEED, W_INTENSITY, NW };
 static const char *const WORD[NW] = {"-", "amount", "tone", "distort", "filter", "level", "bias", "bits/rate", "depth", "ratio",
                                      "pivot", "tilt", "rate", "bits", "smooth", "width", "pan", "freq", "feedback",
                                      "vibrato", "mode", "sense", "reso", "decay", "time", "repeats", "fine", "wobble",
-                                     "smear", "size", "damp", "type", "pattern", "length", "vary", "swing", "style", "sync"};
+                                     "smear", "size", "damp", "type", "pattern", "length", "vary", "swing", "style", "sync",
+                                     "chop/len", "speed", "intensity"};
 #define KN(a, b, c) {W_##a, W_##b, W_##c
 #define XS(a, b, c, d) W_##a, W_##b, W_##c, W_##d}
 const efx_info_t EFX[NEF] = {
@@ -72,12 +74,14 @@ const efx_info_t EFX[NEF] = {
                                               * until then, 100 40 44, damp 72) */
     {"gate", EFG_MOVE, 0, KN(PATTERN, RATE, LENGTH), XS(VARY, SMOOTH, SWING, NONE), {1, 45, 114},
      {EK_LIST, EK_DIV, EK_PCT}, {0, 19, 0, 0}},   /* (trance, 1/16, 90 % open; 1 ms) */
+    {"djfx", EFG_MOVE, 0, KN(CHOP, SPEED, INTENSITY), XS(NONE, NONE, NONE, NONE), {0, 64, 0},
+     {EK_NN, EK_BIP, EK_PCT}, {0, 0, 0, 0}},
 };
 #undef KN
 #undef XS
 const uint8_t EFX_ORDER[NEF] = {EF_OFF, EF_DRIVE, EF_RAT, EF_FOLD, EF_CRUSH, EF_RING, EF_TILT, EF_TAPE, EF_SAMPLER, EF_LOFI,
                                 EF_TREMOLO, EF_GATE, EF_PHASER, EF_UNIVIBE, EF_CHORUS, EF_JUNO, EF_AUTOWAH, EF_DELAY,
-                                EF_RUMBLE, EF_REVERB};
+                                EF_RUMBLE, EF_REVERB, EF_DJFX};
 const char *efx_knob_name(int ef, int k)
 {
     int w = ef >= 0 && ef < NEF && k >= 0 && k < 7 ? EFX[ef].word[k] : W_NONE;
@@ -2296,6 +2300,104 @@ static __attribute__((noinline)) int ins_twin(const float *bl, const float *br, 
             return 0;
     return 1;
 }
+/* One shared looper: its ring is in .bss and four 2 KB effect-pool blocks are reserved for it. */
+#define DJFX_N 2048u
+#define DJFX_MASK (DJFX_N - 1u)
+static int16_t djfx_ring[DJFX_N][2];
+static struct {
+    uint32_t write, valid;
+    float phase, amount;
+    uint16_t length;
+    uint8_t active;
+    efx_ins_t *owner;
+} djfx;
+static float djfx_read(uint32_t start, uint32_t len, float p, int ch)
+{
+    float f, a, b;
+    uint32_t off, i, j;
+    off = (uint32_t)p;
+    i = (start + off) & DJFX_MASK;
+    j = (start + (off + 1u < len ? off + 1u : 0u)) & DJFX_MASK;
+    f = p - (float)off;
+    a = (float)djfx_ring[i][ch];
+    b = (float)djfx_ring[j][ch];
+    return (a + (b - a) * f) * (1.0f / 32768.0f);
+}
+static void djfx_run(efx_ins_t *st, const float *kn, float *bl, float *br, uint32_t n)
+{
+    float intensity = fm_clampf(kn[2] * (1.0f / 127.0f), 0.0f, 1.0f);
+    float speed = kn[1] < 64.0f ? (kn[1] - 64.0f) * (1.0f / 64.0f) : (kn[1] - 64.0f) * (1.0f / 63.0f);
+    uint32_t len, start;
+    int xf;
+    if (djfx.owner != st) {
+        if (djfx.owner && (djfx.active || intensity == 0.0f))
+            return;
+        djfx.owner = st;
+        djfx.active = 0;
+        djfx.length = 0;
+        djfx.amount = 0.0f;
+    }
+    if (intensity == 0.0f && djfx.amount == 0.0f) {
+        for (uint32_t i = 0; i < n; i++) {
+            float l = fm_clampf(bl[i], -1.0f, 32767.0f * (1.0f / 32768.0f));
+            float r = fm_clampf(br[i], -1.0f, 32767.0f * (1.0f / 32768.0f));
+            djfx_ring[djfx.write][0] = (int16_t)(l * 32768.0f);
+            djfx_ring[djfx.write][1] = (int16_t)(r * 32768.0f);
+            djfx.write = (djfx.write + 1u) & DJFX_MASK;
+            if (djfx.valid < DJFX_N)
+                djfx.valid++;
+        }
+        djfx.active = 0;
+        djfx.length = 0;
+        return;
+    }
+    if (djfx.valid < 16u) {
+        djfx.active = 1;
+        return;
+    }
+    len = (uint32_t)(2048.0f * fm_exp2f(-7.0f * kn[0] * (1.0f / 127.0f)) + 0.5f);
+    if (len < 16u)
+        len = 16u;
+    if (len > djfx.valid)
+        len = djfx.valid;
+    xf = len < 32u ? (int)(len / 2u) : 16;
+    if (!djfx.active) {
+        djfx.phase = speed < 0.0f ? (float)(len - 1u) : 0.0f;
+        djfx.active = 1;
+    } else if (djfx.length && len != djfx.length)
+        djfx.phase *= (float)len / (float)djfx.length;
+    djfx.length = (uint16_t)len;
+    start = (djfx.write - len) & DJFX_MASK;
+    for (uint32_t i = 0; i < n; i++) {
+        float wl, wr, dry_l = bl[i], dry_r = br[i], xfade = 0.0f, xp;
+        const float p = djfx.phase;
+        wl = djfx_read(start, len, p, 0);
+        wr = djfx_read(start, len, p, 1);
+        if (speed > 0.0f && p >= (float)(len - (uint32_t)xf)) {
+            xp = p - (float)(len - (uint32_t)xf);
+            xfade = xp / (float)xf;
+        } else if (speed < 0.0f && p < (float)xf) {
+            xp = (float)(len - (uint32_t)xf) + p;
+            xfade = ((float)xf - p) / (float)xf;
+        }
+        if (xfade > 0.0f) {
+            const float hl = djfx_read(start, len, xp, 0);
+            const float hr = djfx_read(start, len, xp, 1);
+            wl += (hl - wl) * xfade;
+            wr += (hr - wr) * xfade;
+        }
+        djfx.amount += (intensity - djfx.amount) * (1.0f / 256.0f);
+        if (intensity == 0.0f && djfx.amount < (1.0f / 256.0f))
+            djfx.amount = 0.0f;
+        bl[i] = dry_l + djfx.amount * (wl - dry_l);
+        br[i] = dry_r + djfx.amount * (wr - dry_r);
+        djfx.phase += speed;
+        if (speed > 0.0f && djfx.phase >= (float)len)
+            djfx.phase = (float)xf + djfx.phase - (float)len;
+        else if (speed < 0.0f && djfx.phase < 0.0f)
+            djfx.phase = (float)(len - (uint32_t)xf) + djfx.phase;
+    }
+}
 static __attribute__((noinline)) void ins_one(int ef, efx_ins_t *st, float *php, int16_t *mem, int nb, const float *kn,
                                               const uint8_t *xt, int mix, float rate, float bpm, const float *in,
                                               float *bl, float *br, uint32_t n)
@@ -2305,6 +2407,9 @@ static __attribute__((noinline)) void ins_one(int ef, efx_ins_t *st, float *php,
     const float mx = (float)mix * (1.0f / 127.0f);   /* (chorus, juno, lofi, rumble: their own mix) */
     float ph = *php;
     switch (ef) {
+    case EF_DJFX:
+        djfx_run(st, kn, bl, br, n);
+        break;
     case EF_TREMOLO: {
         const float d = k1 * 0.5f, pn = k2 * 0.5f, dph = rate * INV_SR;
         const float mu = fm_rsqrtf((1.0f - d) * (1.0f - d) + 0.5f * d * d), e0 = (1.0f - d) * mu, e1 = d * mu;   /* (its
@@ -2900,6 +3005,11 @@ void efx_slot_run(efx_slot_t *sl, int both, float bpm, const float *in, int16_t 
 {
     const int ef = sl->ef, grown = ef == EF_DELAY && (sl->mmd & EFX_GROWN);
     uint32_t j;
+    if (ef != EF_DJFX && djfx.owner == &sl->u.in) {
+        djfx.owner = 0;
+        djfx.active = 0;
+        djfx.length = 0;
+    }
     if (ef != sl->zef) {                         /* another effect: its states start clean (live: from dry) */
         uint8_t *b = (uint8_t *)&sl->u;
         for (j = 0; j < (uint32_t)sizeof sl->u; j++)
@@ -2914,7 +3024,7 @@ void efx_slot_run(efx_slot_t *sl, int both, float bpm, const float *in, int16_t 
     }
     for (j = 0; !sl->live && j < n; j++)         /* (live once sound comes through it) */
         sl->live = bl[j] != 0.0f || br[j] != 0.0f;
-    if (ef == EF_OFF || sl->clr) {               /* (its memory not yet clear: dry; a delay grown, at its mix's level) */
+    if (ef == EF_OFF || (sl->clr && ef != EF_DJFX)) {   /* (its memory not yet clear: dry; DJFX needs none) */
         if (grown) {
             const float mx = (float)sl->mix * (1.0f / 127.0f), d = mix_up(mx) * (1.0f - mx);
             for (j = 0; j < n; j++)

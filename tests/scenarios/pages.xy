@@ -89,12 +89,20 @@ turn SELECT 1
 expect page Sends
 wait 40
 shot sends.png
-# FX: Insert 1, Insert 2, Sends, Throws (FX I and FX II are GLO's, after Mix); Sends' SEL list goes to them
+# FX: Insert 1, Insert 2, Sends, Throws, Vinyl (FX I and FX II are GLO's, after Mix); Sends' SEL list goes to them
 turn SELECT 1
 expect page Throws
 turn SELECT 1
+expect page Vinyl
+turn SELECT 1
 expect page Insert_1
 turn SELECT -2
+expect page Throws
+turn SELECT 1
+expect page Vinyl
+turn SELECT -1
+expect page Throws
+turn SELECT -1
 expect page Sends
 tap SEL
 expect listopen 1

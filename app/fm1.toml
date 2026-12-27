@@ -1,10 +1,10 @@
-# LOOM-8's build settings (fm1-base's tools/build.py: ./build.sh)
-name = "loom"                  # the build's files: loom.fwsc, loom-X.Y.fwsc, loom_host (APP_NAME, LOOM-8, is in app.h)
+# Monster Machine build settings (fm1-base's tools/build.py: ./build.sh)
+name = "monstermachine"        # the build's files: monstermachine.fwsc, monstermachine-X.Y.fwsc, monstermachine_host
 conf_gen = "../tools/card_conf.py"   # the card build's changes (./build.sh --card: LOOM_CARD=1; none otherwise)
-id_prefix = "FM-1_10"          # package identity: dev FM-1_1000, releases FM-1_10XXYYZZ (every single digit was taken)
-usb_manufacturer = "LOOM-8"
-usb_product = "LOOM-8 FM-1"
-usb_serial = true              # a serial from the chip ID and the USB audio options: Windows sees LOOM-8 as its own device, not one it remembers
+id_prefix = "FM-1_42"          # distinct from the original build; the package format requires FM-1_ plus digits
+usb_manufacturer = "Monster Machine"
+usb_product = "Monster Machine FM-1"
+usb_serial = true              # a serial from the chip ID and the USB audio options
 ble = true                     # Bluetooth MIDI with a computer
 ble_stack = "own"              # Optimist's own stack (fm1-base bt/), no JieLi library
 ble_pairing = true
@@ -18,13 +18,13 @@ usb_audio_in = true            # the master output recordable over USB (Setup's 
 usb_audio_first = true         # the audio streaming interface listed first (macOS shows the audio device: felucca-bsp #10)
 usb_audio_out = false
 usb_audio_channels = 10        # the master on 1 and 2, tracks 1..8 on 3..10 (each at its level, before its pan: engine.c TRK_TAP); 44.1 kHz
-sd_wake = true                 # an m-card in the FM-1 stays readable for LOOM-8 SD, installed after this one without a power-off
+sd_wake = true                 # an m-card in the FM-1 stays readable for Monster Machine SD, installed after this one without a power-off
 usb_host = true                # the USB port as a MIDI host (SETTINGS' USB PORT): on again since 2026-12-23, copex freed its flash (off 0.19 to 0.42)
 app_end = 0x97000              # the app area to 0x97000 (fm1-base's bigger slot): 16 KB more, what was PLAT_XDATA0, the sample bank's
                                # third window until 0.19 (the bank 200 KB since: dsp/sample.h); the projects, presets and resources stay
 mirror = false                 # the screen and the panel on a computer over USB: off since 0.19, its RAM (~7.8 KB) for tulle's grains
                                # and the strings' ensemble. A development build with it, without Bluetooth (room enough):
-                               # FM1B_MIRROR=1 ./build.sh --no-ble (build/loom-usb.fwsc)
+                               # FM1B_MIRROR=1 ./build.sh --no-ble (build/monstermachine-usb.fwsc)
 backup = true                  # projects and presets over USB (base/tools/fm1_backup.py); the page adds the samples (app/web/backup/extras.js)
 backup_ext = "loom8"           # the backup page's files: NAME.loom8
 backup_holds = "the three projects, the user presets and the samples"
@@ -51,14 +51,14 @@ toolchain = "open"             # the open pi32v2 LLVM (github.com/jvitkauskas/pi
                                # 18 KB smaller (2026-11-26); a soak before a release
 crash_history = true           # (the stacks painted at the start: perf_read.py --stacks reads their room; the crash records kept in flash)
 cpu2_stack = 4096              # its job stack (2,816 by default): tulle's grains read a block at a time (2026-11-23: a fault on it)
-# the DSP and the sequencer at -O2, apart (as LOOM-8's own build had them); bench.c: the profiler, empty unless XY_BENCH=1
+# the DSP and the sequencer at -O2, apart (as Monster Machine's own build had them); bench.c: the profiler, empty unless XY_BENCH=1
 o2 = ["dsp/synth.c", "dsp/drumline.c", "dsp/digisophie.c", "dsp/sample.c", "dsp/fx.c", "dsp/efx.c", "dsp/bass303.c", "dsp/d909.c", "dsp/bench.c", "seq/pattern.c", "seq/seq.c"]
 # sequencer at -Os (same as tools/card_conf.py: 2.4 KB saved, 5.3% vs 5.5% render budget on FM-1)
 os = ["seq/pattern.c", "seq/seq.c"]
 unity_opt = "z"                                   # the UI and the platform at -Oz (11 KB; the DSP and the sequencer stay -O2)
 # the code that never runs per sample built for size (LLVM's minsize: Melodee's idea; tools/size_fns.py)
 ir_pass = "../tools/size_fns.py"
-# the generated headers: LOOM-8's fonts, the wavetables, the factory samples, this build's number, the presets
+# the generated headers: Monster Machine's fonts, the wavetables, the factory samples, this build's number, the presets
 gen = ["../tools/gen_font.py {gen}/loom_font.h", "../tools/gen_wavetables.py {gen}/wavetables.h",
        "../tools/gen_samples.py {gen}/samples.h", "../tools/gen_build.py {gen}/loom_build.h",
        "../tools/gen_presets.py {gen}/presets.h", "../tools/gen_kits.py {gen}/kits.h",
@@ -77,7 +77,7 @@ credits = "Built on fm1-base and felucca-bsp, from Felucca by Leo Kuroshita (Hü
 
 # firmware.json, for firmware hubs (fm1-base docs/FIRMWARE-JSON.md)
 author = "Charles Vestal"
-description = "LOOM-8 turns the M-VAVE FM-1 into a pocket groovebox. Eight tracks play on fourteen engines (nine synths, a sample player, a break slicer, a granular engine, a drum kit and MIDI out), with a sequencer of up to 256 steps, step tricks and parameter locks. Weave two patterns into a third, let the conductor move the song through a progression, and play throws while it runs. Two send effects, a mixer, scenes and a song round it out. MIDI goes over USB, Bluetooth and the TRS jack, and a USB keyboard or synth plugs in through a powered hub."
+description = "Monster Machine is standalone groovebox firmware for the M-VAVE FM-1. Eight tracks play on fourteen engines (nine synths, a sample player, a break slicer, a granular engine, a drum kit and MIDI out), with a sequencer of up to 256 steps, step tricks and parameter locks. Weave two patterns into a third, let the conductor move the song through a progression, and play throws while it runs. Two send effects, a mixer, scenes and a song round it out. MIDI goes over USB, Bluetooth and the TRS jack, and a USB keyboard or synth plugs in through a powered hub."
 tags = ["groovebox", "drum-machine", "sequencer", "synth", "sampler", "midi"]
 install = "https://charlesvestal.github.io/fm1-loom/install/"
 site = "https://charlesvestal.github.io/fm1-loom/"

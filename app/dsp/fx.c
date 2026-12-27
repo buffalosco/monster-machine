@@ -358,7 +358,7 @@ void fx_pick_slot(int pick, const uint8_t e[4], int width, int wobble, int smear
 const char *const MS_NAME[NMS] = {"low", "mid", "high", "drive", "effect", "knob 1", "knob 2", "mix",
                                   "drums", "melodic", "comp", "pump", "pump by", "release", "accent", "level",
                                   "knob 3", "extra 1", "extra 2", "extra 3", "extra 4", "drums", "melodic", "mix",
-                                  "res"};
+                                  "res", "vinyl"};
 
 typedef struct { float b0, b1, b2, a1, a2; } biq_t;
 typedef struct { float x1, x2, y1, y2; } biqs_t;
@@ -411,6 +411,13 @@ struct master {
     float sc[2][4];                           /* the groups' sends' states (s1 two, s2 two) */
 };
 _Static_assert(sizeof(struct master) <= MASTER_BYTES, "master_t does not fit MASTER_BYTES");
+typedef struct { float hp_l, hp_r, lp_l, lp_r, amt; uint32_t rng; } vinyl_state_t;
+static vinyl_state_t vinyl_state;
+_Static_assert(sizeof(vinyl_state_t) < 32u, "Vinyl Sim state must stay under 32 bytes");
+static void vinyl_reset(void)
+{
+    vinyl_state = (vinyl_state_t){0, 0, 0, 0, 0, 0x6D2B79F5u};
+}
 
 /* the bus's headroom: the groups enter it 8 dB down, so a project's chords and its kit peak a few dB under full scale
  * before the EQ, the slot, the compressor and the limiter (at unity they peaked at +2 .. +9 dBFS: the limiter always
@@ -426,7 +433,7 @@ static float level_lin(int v)                 /* 0 .. 100 .. 127: silence, unity
 }
 static float coef_ms(float t) { return fm_expf(-1000.0f / (t * SR)); }
 float master_pump_ms(int v) { return 10.0f * fm_exp2f((float)v * (7.229f / 127.0f)); }   /* X0X's release: 10 .. 1500 */
-int master_max(int p) { return p == MS_PUMP_BY ? NPB - 1 : p == MS_PUMP_ACC ? 1 : p == MS_CTYPE ? NEF - 1 : 127; }
+int master_max(int p) { return p == MS_VINYL ? 100 : p == MS_PUMP_BY ? NPB - 1 : p == MS_PUMP_ACC ? 1 : p == MS_CTYPE ? NEF - 1 : 127; }
 /* PUMP's duck rises over this (X0X's MASTER_PUMP_RISE_MS): 12 ms lets the kick's attack through and then ducks;
  * at 3 ms X0X heard a click on every kick */
 #define MST_PUMP_RISE_MS 12.0f
@@ -520,7 +527,8 @@ static void slot_set(master_t *m)
     sl->mix = m->pot[MS_CMIX];
     for (int i = 1; i < 4; i++)
         sl->xt[i] = m->pot[MS_CX1 + i];
-    m->sw = (uint8_t)(m->pot[MS_CMIX] && m->pot[MS_CTYPE] < NEF ? m->pot[MS_CTYPE] : EF_OFF);
+    m->sw = (uint8_t)((m->pot[MS_CMIX] || m->pot[MS_CTYPE] == EF_DJFX) && m->pot[MS_CTYPE] < NEF
+                          ? m->pot[MS_CTYPE] : EF_OFF);
     if (!sl->live) {                             /* (before the sound: at once) */
         sl->ef = m->sw;
         sl->xt[0] = m->pot[MS_CX1];
@@ -587,11 +595,12 @@ static inline void *dsp_far(void *p) { void *volatile q = p; return q; }
 void master_init(master_t *m)
 {
     static const uint8_t DEF[NMS] = {64, 64, 64, 0, EF_OFF, 40, 64, 127, 100, 100, 0, 0, PB_KICK, MS_PUMP_REL_DEF, 1, 100,
-                                     0, 0, 0, 0, 0, MS_FILT_OFF, MS_FILT_OFF, MS_FILT_OFF, 0};
+                                     0, 0, 0, 0, 0, MS_FILT_OFF, MS_FILT_OFF, MS_FILT_OFF, 0, 0};
     uint32_t i;
     uint8_t *z = (uint8_t *)m;
     for (i = 0; i < sizeof *m; i++)
         z[i] = 0;
+    vinyl_reset();
     for (i = 0; i < NMS; i++)
         m->pot[i] = DEF[i];
     m->gain = 1.0f;
@@ -631,6 +640,8 @@ void master_set(master_t *m, int p, int v)
             m->cg_c = m->cg != 0.0f ? m->cg : 1.0f;
     } else if (p <= MS_CMIX || (p >= MS_CK3 && p <= MS_CX4))
         slot_set(m);
+    else if (p == MS_VINYL)
+        return;
     else if (p >= MS_DFILT)
         return;                                           /* (the filters: master_process reads them, mf_run) */
     else if (p == MS_PERC)
@@ -682,6 +693,52 @@ static inline float soft_ceiling(float s)
     if (s > 0.89f || s < -0.89f)
         s = s > 0.0f ? 0.89f + 0.11f * fm_tanhf((s - 0.89f) * 9.0f) : -0.89f - 0.11f * fm_tanhf((-s - 0.89f) * 9.0f);
     return s;
+}
+static uint32_t vinyl_rand(void)
+{
+    uint32_t x = vinyl_state.rng;
+    x ^= x << 13;
+    x ^= x >> 17;
+    x ^= x << 5;
+    vinyl_state.rng = x;
+    return x;
+}
+static __attribute__((noinline)) void vinyl_process(const master_t *m, float *l, float *r, uint32_t n)
+{
+    float amt = vinyl_state.amt;
+    const float target = (float)m->pot[MS_VINYL] * 0.01f;
+    const float step = n ? (target - amt) / (float)n : 0.0f;
+    if (target == 0.0f && amt == 0.0f) {
+        for (uint32_t i = 0; i < n; i++) {
+            vinyl_state.hp_l = vinyl_state.lp_l = l[i];
+            vinyl_state.hp_r = vinyl_state.lp_r = r[i];
+        }
+        return;
+    }
+    const float a = fm_clampf(amt + step * (float)n * 0.5f, 0.0f, 1.0f);
+    const float hk = efx_op_coef(60.0f * fm_exp2f(a * 1.5849625f));
+    const float lk = efx_op_coef(14000.0f * fm_exp2f(-a * 1.637429f));
+    for (uint32_t i = 0; i < n; i++) {
+        float yl, yr, drive, noise;
+        uint32_t rand;
+        amt = fm_clampf(amt + step, 0.0f, 1.0f);
+        vinyl_state.hp_l += hk * (l[i] - vinyl_state.hp_l);
+        vinyl_state.hp_r += hk * (r[i] - vinyl_state.hp_r);
+        yl = l[i] - vinyl_state.hp_l;
+        yr = r[i] - vinyl_state.hp_r;
+        vinyl_state.lp_l += lk * (yl - vinyl_state.lp_l);
+        vinyl_state.lp_r += lk * (yr - vinyl_state.lp_r);
+        drive = 1.0f + 0.35f * amt;
+        yl = l[i] + amt * (soft_ceiling(vinyl_state.lp_l * drive) / drive - l[i]);
+        yr = r[i] + amt * (soft_ceiling(vinyl_state.lp_r * drive) / drive - r[i]);
+        rand = vinyl_rand();
+        noise = ((float)(rand & 0xFFFFu) * (2.0f / 65535.0f) - 1.0f) * (0.0003f * amt);
+        if ((rand & 0xFFFFFFu) < (uint32_t)(400.0f * amt))
+            noise += (rand & 0x1000000u ? 1.0f : -1.0f) * (0.035f * amt);
+        l[i] = yl + noise;
+        r[i] = yr + noise;
+    }
+    vinyl_state.amt = target;
 }
 /* CLIP: a symmetric soft knee, flat to 0.5, then rounding towards the limiter's 0.8 (odd harmonics only) */
 static inline float clip_knee(float s)
@@ -1144,6 +1201,8 @@ void master_process(master_t *m, float *perc_l, float *perc_r, float *mel_l, flo
     for (i = 0; !m->sl.live && i < n; i++)       /* (off while the sound plays: an effect set starts from dry) */
         m->sl.live = mel_l[i] != 0.0f || mel_r[i] != 0.0f;
     tk[1 + MP_SLOT] = MP_CLK();
+    if (STAGE(2) && (m->pot[MS_VINYL] || vinyl_state.amt > 0.0f))
+        ((__typeof__(&vinyl_process))dsp_far((void *)&vinyl_process))(m, mel_l, mel_r, n);
     f0 = LOOM_DIAG ? master_prof[MP_MFILT] : 0u;
     grmax = master_tail(m, mel_l, mel_r, out_l, out_r, n,      /* (the mix's filter on: two passes; its knob read
                                                                 * here, not through MF_KNOB, a table in the flash) */

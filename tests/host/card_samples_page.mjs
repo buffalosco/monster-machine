@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // The card build's samples page (app/web/card_samples/index.html) in a headless Chrome, against the card build's
 // simulator (--serve) on a blank card: its Web MIDI is a stand-in whose port carries the page's SysEx to the simulator
-// and back (behind a loopback port listed first, as macOS's IAC Driver), so the page talks to LOOM-8's own card files (fm1-base device/files.c). Connect (/samples made), a WAV added
+// and back (behind a loopback port listed first, as macOS's IAC Driver), so the page talks to Monster Machine's own card files (fm1-base device/files.c). Connect (/samples made), a WAV added
 // as it is, a FLAC added as a 16-bit WAV, a folder made and opened, a file deleted, a folder picked whole; the simulator's sample knob lists
 // the new files a second later without a restart (app/lcard.c lcard_fixed_tick); the layout at 375 px, axe.
 // Silent and offline: no audio out, no real MIDI, no other hosts. Screenshots in build/card_samples_page/.
@@ -15,7 +15,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-const SIM = resolve(process.argv[2] || "app/build/host/loom-card_host");
+const SIM = resolve(process.argv[2] || "app/build/host/monstermachine-card_host");
 const PY = process.argv[3] || process.env.PYTHON || "python3";
 const A11Y = resolve(ROOT, "../fm1-reader/tools/a11y");
 if (!existsSync(join(A11Y, "node_modules/playwright")) || !existsSync(join(A11Y, "node_modules/axe-core"))) {
@@ -117,8 +117,8 @@ const base = `http://127.0.0.1:${server.address().port}/`;
 const browser = await chromium.launch();
 const trouble = [];
 function stubs() {
-  const input = { id: "in", name: "LOOM-8 card FM-1", state: "connected", onmidimessage: null, open: async () => {} };
-  const output = { id: "out", name: "LOOM-8 card FM-1", state: "connected", open: async () => {},
+  const input = { id: "in", name: "Monster Machine card FM-1", state: "connected", onmidimessage: null, open: async () => {} };
+  const output = { id: "out", name: "Monster Machine card FM-1", state: "connected", open: async () => {},
     send: async (d) => { if (window.__slow) await new Promise((r) => setTimeout(r, window.__slow)); if (d.length <= 648) window.__sx(Array.from(d).map((b) => b.toString(16).padStart(2, "0")).join("")); else window.__big = (window.__big || 0) + 1; } };
   // (a SysEx over 648 bytes is lost, as felucca-bsp usb.c FELUCCA_SX_IN drops it on the FM-1: no answer)
   window.__rx = (hex) => { const d = new Uint8Array(hex.match(/../g).map((h) => parseInt(h, 16))); if (input.onmidimessage) input.onmidimessage({ data: d }); };
@@ -185,7 +185,7 @@ await page.getByRole("button", { name: "Delete slow.wav" }).click();
 await page.waitForFunction(() => ![...document.querySelectorAll("#list .name")].some((e) => e.textContent === "slow.wav"));
 await idle();
 pump = false;
-await run(1500);                                      // (the writes rest a second: LOOM-8 looks at the card again)
+await run(1500);                                      // (the writes rest a second: Monster Machine looks at the card again)
 check("the sample knob lists them without a restart", /cardlist: 2 files/.test(await expect("cardlist 2 2")), said);
 check("the FLAC became tone.wav on the card", /cardfile 1: tone.wav/.test(await expect("cardfile 1 tone.wav")), said);
 pump = true;
@@ -285,7 +285,7 @@ pump = false;
 await run(1500);
 check("the multi engine lists it", /mslist: 1 files/.test(await expect("mslist 1")), said);
 
-// Add LOOM-8's sounds: the site's files in the card's folder, and again: there already
+// Add Monster Machine's sounds: the site's files in the card's folder, and again: there already
 pump = true;
 (async () => { while (pump) await run(5); })();
 await page.locator("#addfactory").click();
@@ -307,7 +307,7 @@ await run(50);
     execFileSync("mcopy", ["-n", "-i", IMG, "::/FM1/FM-1_16/FACTORY/" + n, f]);
     return readFileSync(f).equals(readFileSync(join(OUT, "firmware/factory", n)));
   });
-  check(`Add LOOM-8's sounds: ${same.length} of ${names.length} files on the card as on the site`, names.length === 3 && same.length === names.length);
+  check(`Add Monster Machine's sounds: ${same.length} of ${names.length} files on the card as on the site`, names.length === 3 && same.length === names.length);
 }
 {
   const smp = join(OUT, "sampler.app");

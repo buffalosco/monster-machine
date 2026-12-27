@@ -4,7 +4,7 @@
 #   sh tests/host/chordhead_speak.sh
 set -eu
 cd "$(dirname "$0")/../.."
-HOST="${HOST:-app/build/host/loom_host}"
+HOST="${HOST:-app/build/host/monstermachine_host}"
 [ -x "$HOST" ] || { echo "chordhead_speak: build the simulator first (./build.sh --host)"; exit 1; }
 OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT

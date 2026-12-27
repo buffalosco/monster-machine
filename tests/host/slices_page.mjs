@@ -77,7 +77,7 @@ const HOOK = `
       return [0, 0];
     },
     retry(cmd, a) { return this.req(cmd, a); } };
-  connect = async () => { if (fm1.gone) throw new Error("No FM-1 running LOOM-8 found."); return fm1; };
+  connect = async () => { if (fm1.gone) throw new Error("No FM-1 running Monster Machine found."); return fm1; };
   window.__t = { get ready() { return readOk; }, get link() { return !!link; }, get working() { return busy; }, get fset() { return fset; },
     press(id) { const e = document.getElementById(id); e.disabled = false; e.click(); },   // (even when it's off)
     L: { userBank, keptOf, build, lengthAt, BANK_HDR }, fm1,
@@ -190,7 +190,7 @@ async function shut(page, when) {
   const off = await page.evaluate(() => [window.__t.ready, window.__t.items.length, window.__t.fset.length, window.__t.dev,
     ...["add", "addwt", "factory", "breaks", "send"].map((id) => document.getElementById(id).disabled), document.getElementById("discard").hidden,
     document.querySelectorAll(".smp, .cuts").length]);
-  check(`${when}: nothing is shown as if it were on the FM-1, and Add, wavetables, LOOM-8's sounds, the breaks, Send and Discard are off`,
+  check(`${when}: nothing is shown as if it were on the FM-1, and Add, wavetables, Monster Machine's sounds, the breaks, Send and Discard are off`,
     same(off, [false, 0, 0, null, true, true, true, true, true, true, 0]), off);
   const label = await page.locator("#connect").textContent();
   check(`${when}: the list says to press ${label}, not that it's empty`, (await page.locator("#list").textContent()).startsWith(label));
@@ -205,7 +205,7 @@ async function shut(page, when) {
   });
   for (const id of ["factory", "breaks", "send"]) await page.evaluate((k) => window.__t.press(k), id);
   await page.waitForTimeout(300);
-  check(`${when}: files, a drop, wavetables, LOOM-8's sounds, the breaks and Send change nothing and send nothing`,
+  check(`${when}: files, a drop, wavetables, Monster Machine's sounds, the breaks and Send change nothing and send nothing`,
     await page.evaluate(() => window.__t.items.length + window.__t.fset.length + window.__t.fm1.log.length) === 0);
 }
 
@@ -309,7 +309,7 @@ async function failures() {
       same(await page.evaluate(() => window.__t.L.keptOf(window.__t.fm1.bank)[0].cuts), want));
     await page.context().close();
   }
-  {                                                  // everything taken out on purpose, LOOM-8's sounds too
+  {                                                  // everything taken out on purpose, Monster Machine's sounds too
     const page = await start();
     await page.evaluate(async () => {
       const { userBank, keptOf } = window.__t.L, set = keptOf(new Uint8Array(await (await fetch("factory.bin")).arrayBuffer()));
@@ -317,13 +317,13 @@ async function failures() {
     });
     await page.locator("#connect").click();
     await idle(page);
-    check("the fake FM-1 has two samples and LOOM-8's sounds", await page.evaluate(() => window.__t.items.length === 2 && window.__t.fset.length > 0));
+    check("the fake FM-1 has two samples and Monster Machine's sounds", await page.evaluate(() => window.__t.items.length === 2 && window.__t.fset.length > 0));
     for (let k = 0; k < 2; k++) await page.locator(".smp .del").first().click();
     await page.locator("#factory").click();
     await page.evaluate(() => { window.__t.fm1.log = []; });
     await page.locator("#send").click();
     await idle(page);
-    check("every sample removed and LOOM-8's sounds left out, Send: the erase alone, once", same(await writes(page), [14]), await writes(page));
+    check("every sample removed and Monster Machine's sounds left out, Send: the erase alone, once", same(await writes(page), [14]), await writes(page));
     check("... read back as empty: the list says so, samples can be added, and there's nothing to send", await page.evaluate(() =>
       window.__t.fm1.bank === null && window.__t.ready && window.__t.dev === null && window.__t.items.length + window.__t.fset.length === 0) &&
       (await page.locator("#list").textContent()).startsWith("No samples of your own yet") && await page.locator("#add").isEnabled() &&
@@ -384,7 +384,7 @@ const replaceWith = async (page, row) => {
 async function late() {
   console.log("work that ends late, or twice");
   const ways = { "a file": (p) => p.locator("#files").setInputFiles(wavFile()), "a backup": (p) => p.locator("#files").setInputFiles(backupFile()),
-    "a wavetable": (p) => p.locator("#wtfiles").setInputFiles(wavFile(2048)), "LOOM-8's sounds": (p) => p.locator("#factory").click(),
+    "a wavetable": (p) => p.locator("#wtfiles").setInputFiles(wavFile(2048)), "Monster Machine's sounds": (p) => p.locator("#factory").click(),
     "the breaks": (p) => p.locator("#breaks").click(), "a Replace": (p) => replaceWith(p, 2) };
   for (const [what, go] of Object.entries(ways)) {
     const page = await open();
@@ -424,7 +424,7 @@ async function late() {
       [await names(page), await told(page)]);
     await page.context().close();
   }
-  for (const [what, id, gets, want] of [["the breaks", "breaks", 4, 7], ["LOOM-8's sounds", "factory", 1, 3]]) {
+  for (const [what, id, gets, want] of [["the breaks", "breaks", 4, 7], ["Monster Machine's sounds", "factory", 1, 3]]) {
     const page = await open();
     await three(page);
     await hold(page);
@@ -957,7 +957,7 @@ async function main() {
   await page.waitForTimeout(350);
   check("... the short slice removed: Send is on again", await send.isEnabled() && !/bad/.test(await page.locator("#room").getAttribute("class") || ""));
 
-  console.log("LOOM-8's sounds");
+  console.log("Monster Machine's sounds");
   await page.evaluate(() => {
     const { userBank, keptOf } = window.__t.L, mk = (n, f) => Int16Array.from({ length: n }, (_, i) => 9000 * Math.sin(i * f));
     window.__t.set(keptOf(userBank([{ name: "tight", s: mk(6000, 0.1), root: 60, loop: null, bars: 0, rate: 22050, cuts: [0, 720, 30000] },

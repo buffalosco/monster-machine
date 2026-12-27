@@ -78,6 +78,7 @@ typedef char mod_last[(RAW_LEN31 + sizeof pats.mod + sizeof pats.scene_mod == RA
 _Static_assert(offsetof(settings_t, mixm) == offsetof(settings_t, trk) + sizeof(((settings_t *)0)->trk) &&
                offsetof(settings_t, mixk) == offsetof(settings_t, mixm) + NTRK, "the mutes follow the tracks");
 #define SET_HDR30 (SET_HDR - (uint32_t)(NMS - MS_NMS30))   /* (format 30's: before the master filter's four) */
+#define SET_HDR40 (SET_HDR - (uint32_t)(NMS - MS_NMS40))   /* format 40: before the global Vinyl amount */
 #define SET_HDR29 (SET_HDR - (uint32_t)(NMS - MS_NMS29))   /* (formats 10..29's: the master's sixteen values, before
                                                             * its slot's knob 3 and extras) */
 #define NTP14 ((uint32_t)TP_DRUMX0)
@@ -476,8 +477,8 @@ void project_device_put(void)
  * 40, tone 64, all wet: tape's, as the color's were), the groups at unity, a touch of compression, the pump off (when
  * on: by the kick, X0X's release, accented hits deeper), the master filter off (a project before 31 too) */
 static const uint8_t MS_DEF[NMS] = {64, 64, 64, 0, EF_OFF, 40, 64, 127, 100, 100, 30, 0, PB_KICK, MS_PUMP_REL_DEF, 1, 100,
-                                    0, 0, 0, 0, 0, MS_FILT_OFF, MS_FILT_OFF, MS_FILT_OFF, 0};
-_Static_assert(NMS == 25, "a new master value: its default here");
+                                    0, 0, 0, 0, 0, MS_FILT_OFF, MS_FILT_OFF, MS_FILT_OFF, 0, 0};
+_Static_assert(NMS == 26, "a new master value: its default here");
 int project_master_def(int m) { return m >= 0 && m < NMS ? MS_DEF[m] : 0; }
 void project_defaults(void)
 {
@@ -1117,9 +1118,7 @@ static int settings_unpack(int n)
         return -1;
     fmt = get32(io_buf + 4);
     if (fmt >= 15u && fmt <= PROJ_FORMAT) {
-        const uint32_t hdr = fmt >= 31u ? SET_HDR : fmt >= 30u ? SET_HDR30 : SET_HDR29;   /* (before 31: the master
-                                                  * filter's values not there, off; before 30: the master's slot's knob
-                                                  * 3 and extras, at their defaults) */
+        const uint32_t hdr = fmt >= 41u ? SET_HDR : fmt >= 31u ? SET_HDR40 : fmt >= 30u ? SET_HDR30 : SET_HDR29;
         set_in_t in = {io_buf + hdr + 4u, get32(io_buf + hdr)};
         lz_src_t src = {set_get, &in};
         if (in.left > (uint32_t)n - hdr - 4u)

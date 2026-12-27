@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // Copyright (C) 2026 Charles Vestal
 // The samples page's kit maker: a kit (KIT_PUT's image, app/ui.c kit_pack: its name, the kit's sound values, then each
-// key's DP_* values and its knobs 5..8, then its slots) changed key by key, from LOOM-8's own data (kitdata.json beside
+// key's DP_* values and its knobs 5..8, then its slots) changed key by key, from Monster Machine's own data (kitdata.json beside
 // this page: the simulator's "kitdata" command writes it from the firmware, and tests/run_tests.sh checks it is this
 // build's). A key plays a drum model with that model's own knobs, or the sample model on a sample of the bank. The rest
 // of a kit (the kit's envelope and filter, each key's envelope, filter, pan, volume and sends) stays as it was.
@@ -41,7 +41,7 @@ export function kitNameOf(D, img) {
   for (let i = 0; i < D.name_len && img[i]; i++) s += String.fromCharCode(img[i]);
   return s.trim();
 }
-// the sample knob's number for the bank's list (the page's items, LOOM-8's own sounds apart): user samples count from
+// the sample knob's number for the bank's list (the page's items, Monster Machine's own sounds apart): user samples count from
 // nfact in the list's order, wavetables left out (dsp/sample.c: they are no user slots); -1 when it isn't there
 export function userIndex(D, items, it, isWt) {
   const own = items.filter((x) => !isWt(x)), i = own.indexOf(it);
@@ -51,7 +51,7 @@ export function userIndex(D, items, it, isWt) {
 export function kitFrame(D, slot, img) {
   return [0xF0, 0x7D, 0x46, 0x4C, KIT_PUT, slot & 127, D.format & 127, (D.format >> 7) & 127, ...packBytes([...img]), 0xF7];
 }
-// send it: 0, or LOOM-8's rc (presets.js PUT_RC)
+// send it: 0, or Monster Machine's rc (presets.js PUT_RC)
 export async function putKit(D, link, slot, img) {
   const r = await link.req(KIT_PUT, [slot, D.format & 127, (D.format >> 7) & 127, ...packBytes([...img])], 5000);
   return r.length > 1 ? r[1] : 99;

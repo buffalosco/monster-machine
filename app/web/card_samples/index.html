@@ -3,13 +3,13 @@
      The card build's samples page: the WAVs in the m-card's /samples folder over USB (Chrome or Edge, Web MIDI), through
      fm1-base's card files (web/fm1files.js, inlined at LIB by tools/make_pages.py with web/fm1ports.js): browse the
      folders, add files (a WAV as it is, any other sound the browser can read as a 16-bit WAV), delete, make folders.
-     LOOM-8 looks at the card again a second after the last change (app/lcard.c lcard_fixed_tick), so new files are on
+     Monster Machine looks at the card again a second after the last change (app/lcard.c lcard_fixed_tick), so new files are on
      the sample knob without a restart. docs/card/FRESH.md -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Card samples · LOOM-8</title>
+<title>Card samples · Monster Machine</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
@@ -55,23 +55,23 @@
 <body>
 <main>
   <h1>Card samples</h1>
-  <p>Put sounds on the card for LOOM-8 SD, ready to play. Long sounds are packed into
+  <p>Put sounds on the card for Monster Machine SD, ready to play. Long sounds are packed into
     <code>.csp</code> files, which are 4-bit and a quarter of the size. The FM-1 plays long sounds this way anyway, so a
     packed file plays the moment you pick it. Short sounds, up to about a quarter of a second, stay as WAVs and play at
-    full quality. LOOM-8's sample knob and SEL browser list both kinds of file in the <code>samples</code> folder and
+    full quality. Monster Machine's sample knob and SEL browser list both kinds of file in the <code>samples</code> folder and
     the folders inside it, sorted by name.</p>
   <p class="small">Use Chrome or Edge. Keep your original files on your computer, because a <code>.csp</code> file plays
-    only on the FM-1. For the standard LOOM-8, without a card, add samples on <a href="../">the samples page</a>.</p>
+    only on the FM-1. For the standard Monster Machine, without a card, add samples on <a href="../">the samples page</a>.</p>
   <div class="status" role="status" aria-live="polite" id="status">Not connected.</div>
   <div class="bar">
     <button class="main" id="drive">Choose the card's top folder…</button>
     <button id="connect">Connect over USB</button>
   </div>
   <p class="small">Copying to the card's drive is the fast way. Start the FM-1 in the m-card's drive mode, put the card
-    in a card reader, or plug in the USB drive LOOM-8 SD reads. Then choose the card's top folder, the one with
+    in a card reader, or plug in the USB drive Monster Machine SD reads. Then choose the card's top folder, the one with
     <code>FM1</code> and <code>samples</code> in it. When you're done, eject the drive and turn the FM-1 off and on into
-    LOOM-8, or put the USB drive back on the FM-1.</p>
-  <p class="small">Copying over USB with LOOM-8 running is slow, about 20 KB a second, so use it for a few sounds. Stop
+    Monster Machine, or put the USB drive back on the FM-1.</p>
+  <p class="small">Copying over USB with Monster Machine running is slow, about 20 KB a second, so use it for a few sounds. Stop
     playback while you copy.</p>
 
   <section aria-labelledby="h-listen">
@@ -103,7 +103,7 @@
       </div>
       <p class="small">You can add WAVs (8, 16, 24 or 32-bit, or float, mono or stereo, at 4 to 65 kHz) and any other
         sound your browser can read, such as MP3, AIFF, FLAC or M4A. Long sounds are packed, and short ones are saved as
-        WAVs. A folder keeps the folders inside it, and LOOM-8 lists sounds up to seven folders deep. Before copying, the
+        WAVs. A folder keeps the folders inside it, and Monster Machine lists sounds up to seven folders deep. Before copying, the
         page tells you what it will copy, pack and replace.</p>
     </div>
     <div class="bar">
@@ -135,13 +135,13 @@
       <div class="bar" style="margin-top:12px"><button class="main" id="incopy">Copy the selected instruments</button>
         <button id="incancel">Cancel</button></div>
     </fieldset>
-    <h2 id="h-factory">LOOM-8's sounds</h2>
+    <h2 id="h-factory">Monster Machine's sounds</h2>
     <p class="small">The kits' drums, the instruments and the breaks. The installer puts them on the card. Add them here
-      if they're missing, or if LOOM-8 says "install sounds".</p>
-    <div class="bar"><button id="addfactory">Add LOOM-8's sounds</button></div>
+      if they're missing, or if Monster Machine says "install sounds".</p>
+    <div class="bar"><button id="addfactory">Add Monster Machine's sounds</button></div>
     <h2 id="h-sampler">Sampler</h2>
-    <p class="small">RECORD SAMPLE in LOOM-8 SD records what a computer or a phone plays over USB. It needs the Sampler on
-      the m-card, and the installer puts it there. Add it here if LOOM-8 says NO SAMPLER. It doesn't start from a USB
+    <p class="small">RECORD SAMPLE in Monster Machine SD records what a computer or a phone plays over USB. It needs the Sampler on
+      the m-card, and the installer puts it there. Add it here if Monster Machine says NO SAMPLER. It doesn't start from a USB
       drive.</p>
     <div class="bar"><button id="addsampler">Add the Sampler</button></div>
     <div id="going">
@@ -200,8 +200,8 @@ async function connect() {
     rate = 0;
     card = await findCard(midi, () => true, 800);
     if (!card) {
-      say("No FM-1 with a card answered. This page is for LOOM-8 SD, so check that it's running and that " +
-          "the card is in. For the standard LOOM-8, use the samples page linked above.");
+      say("No FM-1 with a card answered. This page is for Monster Machine SD, so check that it's running and that " +
+          "the card is in. For the standard Monster Machine, use the samples page linked above.");
       return;
     }
     await card.mkdir(ROOT);
@@ -276,9 +276,9 @@ async function show(path, quiet = false) {      // (quiet: a copy going, its pro
 $("addfactory").onclick = () => run(async () => {
   $("progress").hidden = false;
   try {
-    say("Copying LOOM-8's sounds to the card…");
+    say("Copying Monster Machine's sounds to the card…");
     const n = await addFactory(card, "../../firmware/factory/", (name, i, all) => { $("progress").value = (i / all) * 100; });
-    say((n ? "LOOM-8's sounds are on the card. " : "LOOM-8's sounds are already on the card. ") +
+    say((n ? "Monster Machine's sounds are on the card. " : "Monster Machine's sounds are already on the card. ") +
       (onDrive ? "Eject the card's drive when you're done." : n ? "Turn the FM-1 off and on to load them." : ""));
   } finally { $("progress").hidden = true; }
 });
@@ -414,7 +414,7 @@ async function add(items) {
   const files = items, start = folder, total = files.reduce((n, x) => n + x.file.size, 0);
   const depth = start.split("/").length - 2;        // (folders inside /samples already)
   if (items.some((x) => depth + x.rel.split("/").length - 1 > 7) &&
-      !confirm("Some files are more than seven folders inside /samples, and LOOM-8 doesn't list those. Copy anyway?")) { copying(""); return; }
+      !confirm("Some files are more than seven folders inside /samples, and Monster Machine doesn't list those. Copy anyway?")) { copying(""); return; }
   copying("Looking at what you picked…");
   const plans = [];
   let np = 0, nw = 0, nc = 0, there = 0;
@@ -489,7 +489,7 @@ async function add(items) {
   }
   const msg = `Copied ${done} of ${files.length} file${files.length === 1 ? "" : "s"}.` +
     (failed.length ? ` Not copied: ${failed.slice(0, 5).join("; ")}${failed.length > 5 ? ` and ${failed.length - 5} more` : ""}.` :
-      onDrive ? " Eject the card's drive, then turn the FM-1 off and on into LOOM-8." :
+      onDrive ? " Eject the card's drive, then turn the FM-1 off and on into Monster Machine." :
       " They're on the sample knob a second later, with playback stopped.");
   const speed = wrote && tWrite > 0 ? ` Packing took ${(tPack / 1000).toFixed(1)} s, writing ${kb(wrote)} took ` +
     `${(tWrite / 1000).toFixed(1)} s (${kb(Math.round(wrote / (tWrite / 1000)))} a second).` : "";
@@ -644,7 +644,7 @@ async function copyInstruments() {
   }
   const msg = `Copied ${n} of ${chosen.length} instrument${chosen.length === 1 ? "" : "s"} into ${into.replace(/^\//, "")}, ` +
     `${kb(bytes)} in ${((performance.now() - t0) / 1000).toFixed(0)} s.` +
-    (failed.length ? ` Not copied: ${failed.slice(0, 5).join("; ")}.` : onDrive ? " Eject the card's drive, then turn the FM-1 off and on into LOOM-8." :
+    (failed.length ? ` Not copied: ${failed.slice(0, 5).join("; ")}.` : onDrive ? " Eject the card's drive, then turn the FM-1 off and on into Monster Machine." :
       " Pick them with the multi engine's instrument knob.");
   copying(msg);
   say(msg);

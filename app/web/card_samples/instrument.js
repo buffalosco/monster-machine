@@ -85,7 +85,7 @@ export async function flatInstrument(name, regions, swDefault, audio, opt) {
     turns.set(t, Math.max(turns.get(t) || 1, r.seq_pos));
   }
   const first = keep.find((r) => r.trigger === 0) || keep[0];
-  const lines = [`// written for LOOM-8's card build from ${name}`, "<global>"];
+  const lines = [`// written for Monster Machine's card build from ${name}`, "<global>"];
   if (first) {
     for (const [k, op] of [["amp_a", "ampeg_attack"], ["amp_d", "ampeg_decay"], ["amp_s", "ampeg_sustain"],
       ["amp_r", "ampeg_release"], ["fil_a", "fileg_attack"], ["fil_d", "fileg_decay"], ["fil_s", "fileg_sustain"],

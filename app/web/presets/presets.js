@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: MPL-2.0
 // Copyright (C) 2026 Charles Vestal
-// LOOM-8's preset packs in the browser: a pack is a run of USER_PUT messages (app/samples.c: F0 7D 46 4C 1D slot fmt
-// fmt data F7, a user preset as LOOM-8 saves it, 8 bytes packed from 7), as tools/loom_presets.py makes them. The
+// Monster Machine's preset packs in the browser: a pack is a run of USER_PUT messages (app/samples.c: F0 7D 46 4C 1D slot fmt
+// fmt data F7, a user preset as Monster Machine saves it, 8 bytes packed from 7), as tools/loom_presets.py makes them. The
 // presets page reads a pack, the FM-1's preset names (USER_NAMES, 30) and sends the presets (USER_PUT, 29) through the
-// samples page's Link (loom_samples.js). LOOM-8 takes any presets format it can load and makes it its own; a newer one
+// samples page's Link (loom_samples.js). Monster Machine takes any presets format it can load and makes it its own; a newer one
 // it refuses (rc 9).
 export const USER_PUT = 0x1D, USER_NAMES = 0x1E, KIT_PUT = 0x1F, USER_GET = 0x20, KIT_GET = 0x21, KIT_NAMES = 0x22;
 export const NUSER = 64, NKITS = 8, PNAME_LEN = 11, KIT_LEN = 343, KIT_LEN17 = 321, KIT_LEN16 = 315;   // a kit's bytes: presets formats 21, 17..20, 11..16
 export const PUT_RC = { 1: "no such slot, or the wrong size", 3: "the FM-1 could not save it",
-  5: "not a sound or kit LOOM-8 knows", 9: "made for a newer LOOM-8: update it first" };
+  5: "not a sound or kit Monster Machine knows", 9: "made for a newer Monster Machine: update it first" };
 export function packUnpack(a) {
   const out = [];
   for (let g = 0; g < a.length; g += 8)
@@ -54,8 +54,8 @@ export function presetLen(f) {
 }
 const u32 = (b, i) => (b[i] | b[i + 1] << 8 | b[i + 2] << 16 | b[i + 3] << 24) >>> 0;
 const u16 = (b, i) => b[i] | b[i + 1] << 8;
-// a LOOM-8 backup (.loom8, any version) -> its user presets and kits as a pack's items (as parsePack's), each in the
-// format it was saved in (LOOM-8 makes an older one its own when it takes it): loom_presets.py backup_items
+// a Monster Machine backup (.loom8, any version) -> its user presets and kits as a pack's items (as parsePack's), each in the
+// format it was saved in (Monster Machine makes an older one its own when it takes it): loom_presets.py backup_items
 export function parseBackup(b) {
   if (b[0] !== 0x4C || b[1] !== 0x4D || b[2] !== 0x38 || b[3] !== 0x42) return null;
   const objs = new Map(), n = u16(b, 6);
@@ -131,7 +131,7 @@ export function firstRoom(names, n) {
   for (let s = 0; s + n <= NUSER; s++) if (names.slice(s, s + n).every((x) => !x)) return s;
   return -1;
 }
-// one preset (or a kit: p.kind KIT_PUT) into slot s: 0, or LOOM-8's rc
+// one preset (or a kit: p.kind KIT_PUT) into slot s: 0, or Monster Machine's rc
 export async function putPreset(link, s, p) {
   const r = await link.req(p.kind || USER_PUT, [s, p.fmt & 127, (p.fmt >> 7) & 127, ...p.data], 5000);
   return r.length > 1 ? r[1] : 99;
@@ -141,7 +141,7 @@ export function presetName(s) {
   return [...s].filter((c) => c >= " " && c <= "~").join("").trim().slice(0, PNAME_LEN).trim();
 }
 // rename user preset (or kit: kind KIT_PUT) s on the FM-1: read it, change its name (the first 12 bytes, ending in a 0),
-// send it back. 0, or LOOM-8's rc (USER_GET's when the slot can't be read)
+// send it back. 0, or Monster Machine's rc (USER_GET's when the slot can't be read)
 export async function renameSlot(link, kind, s, name) {
   name = presetName(name);
   if (!name) return 1;

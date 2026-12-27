@@ -39,7 +39,7 @@ RC = {1: "slot or size", 3: "the save failed", 5: "no sound", 9: "a newer preset
 
 
 def host():
-    h = ROOT / "app/build/host/loom_host"
+    h = ROOT / "app/build/host/monstermachine_host"
     if not h.exists():
         sys.exit("loom_presets: build the host simulator first (./build.sh --host)")
     return h

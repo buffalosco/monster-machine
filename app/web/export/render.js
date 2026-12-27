@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
-// LOOM-8's WAV export (the export page's worker, and tests/host/export_web.mjs): the emulator's app.wasm, a backup
-// file restored into it (the projects, then the samples through LOOM-8's own SysEx, as the backup page sends them),
+// Monster Machine's WAV export (the export page's worker, and tests/host/export_web.mjs): the emulator's app.wasm, a backup
+// file restored into it (the projects, then the samples through Monster Machine's own SysEx, as the backup page sends them),
 // a project's song or a scene played to its end faster than real time, written as a 16-bit WAV. The wasm's clock
 // never moves, so its overload guard sees 0 %: every voice sounds, and a project always gives the same file.
 
@@ -23,7 +23,7 @@ export function useExtras(fn) { extrasFn = fn; }
 // reads it; throws in plain words. The objects' CRCs are the wasm's to check (loom_x_restore).
 function split(file) {
   const bad = () => new Error("This backup is damaged.");
-  if (file.length < 4 || u32(file, 0) !== BACKUP_MAGIC) throw new Error("That file is not a LOOM-8 backup.");
+  if (file.length < 4 || u32(file, 0) !== BACKUP_MAGIC) throw new Error("That file is not a Monster Machine backup.");
   if (file.length < 20 || u32(file, 12) !== crc32(file.subarray(0, 12))) throw bad();
   let pos = 16;
   for (let k = 0, n = file[6]; k < n; k++) {
@@ -44,7 +44,7 @@ function split(file) {
   return { image, sections };
 }
 
-// card: LOOM-8 SD's files [{path, data}] (the export page reads them from the FM-1's card), put on the wasm's card in
+// card: Monster Machine SD's files [{path, data}] (the export page reads them from the FM-1's card), put on the wasm's card in
 // memory before the app starts (base/web/emu/emu_web.c web_card_new, web_card_put)
 async function boot(wasm, card = null) {
   const wasi = new Proxy({
@@ -56,7 +56,7 @@ async function boot(wasm, card = null) {
   ex = instance.exports; mem = ex.memory;
   if (ex._initialize) ex._initialize();
   if (card) {
-    if (!ex.web_card_new) throw new Error("This page can't play LOOM-8 SD's samples. Reload the page to try again.");
+    if (!ex.web_card_new) throw new Error("This page can't play Monster Machine SD's samples. Reload the page to try again.");
     const bytes = card.reduce((n, f) => n + f.data.length + 4096, 0);
     const rc = ex.web_card_new(Math.max(32768, Math.ceil(bytes * 1.2 / 512) + 8192));   // (16 MB at least: FAT's room)
     if (rc) throw new Error("There isn't enough memory for the card's samples. Close other tabs and try again.");
@@ -115,7 +115,7 @@ export async function exportSetup(wasm, file, card = null) {
   if (image.length > ex.loom_x_buf_max()) throw new Error("This backup is damaged.");
   new Uint8Array(mem.buffer, ex.loom_x_buf(), image.length).set(image);
   const rc = ex.loom_x_restore(image.length);
-  if (rc === 3) throw new Error("That file is not a backup of this LOOM-8. Update this page, or the FM-1.");
+  if (rc === 3) throw new Error("That file is not a backup of this Monster Machine. Update this page, or the FM-1.");
   if (rc) throw new Error("This backup is damaged.");
   const smp = sections.find((s) => s.tag === "LSMP");
   if (smp) {
@@ -135,13 +135,13 @@ export async function exportSamples() {
   const link = wasmLink();
   link.send([0xF0, 0x7D, 0x46, 0x4C, 15, 0, 0xF7]);
   for (let p; (p = await link.read(0));) if (p[4] === 15) return p[10];
-  throw new Error("LOOM-8 stopped answering.");
+  throw new Error("Monster Machine stopped answering.");
 }
 
 /** after exportSetup: a slot's song slots (-1: empty) and scenes (bit s: scene s + 1) */
 export function exportOpen(slot) {
   const song = ex.loom_x_open(slot);
-  // LOOM-8 SD: its card's samples loaded (in the background, as on the FM-1) before anything plays: up to a minute of
+  // Monster Machine SD: its card's samples loaded (in the background, as on the FM-1) before anything plays: up to a minute of
   // its time
   for (let k = 0; ex.loom_x_card_busy && ex.loom_x_card_busy() && k < (60 * RATE) / BLOCK; k++) ex.web_render(BLOCK);
   return { song, scenes: ex.loom_x_scenes() >>> 0 };

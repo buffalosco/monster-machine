@@ -2314,7 +2314,8 @@ static coral_chord_t loom_coral;
 static uint8_t loom_coral_old[CORAL_MAX_NOTES];
 static uint8_t loom_coral_old_n;
 static int loom_coral_track = -1;
-static uint8_t loom_coral_presets[NTRK];
+static uint8_t loom_coral_enabled_tracks[NTRK];
+static uint8_t loom_coral_tonics[NTRK];
 static uint8_t loom_coral_scales[NTRK];
 static uint8_t loom_coral_quantizes[NTRK];
 
@@ -2323,7 +2324,8 @@ void loom_coral_init(void)
     int trk;
     coral_chord_config_t cfg;
     for (trk = 0; trk < NTRK; trk++) {
-        loom_coral_presets[trk] = LOOM_CORAL_OFF;
+        loom_coral_enabled_tracks[trk] = 0;
+        loom_coral_tonics[trk] = 0;
         loom_coral_scales[trk] = CORAL_SC_MAJOR;
         loom_coral_quantizes[trk] = CORAL_Q_BASIC;
     }
@@ -2333,11 +2335,16 @@ void loom_coral_init(void)
     loom_coral_old_n = 0;
 }
 
-int loom_coral_preset(int trk)
+int loom_coral_tonic(int trk)
 {
-    if (trk < 0 || trk >= NTRK) return LOOM_CORAL_OFF;
-    int v = loom_coral_presets[trk];
-    return v < LOOM_CORAL_PRESETS ? v : LOOM_CORAL_OFF;
+    if (trk < 0 || trk >= NTRK) return 0;
+    int v = loom_coral_tonics[trk];
+    return v < 12 ? v : 0;
+}
+
+int loom_coral_enabled(int trk)
+{
+    return trk >= 0 && trk < NTRK && loom_coral_enabled_tracks[trk] != 0;
 }
 
 int loom_coral_scale(int trk)
@@ -2356,60 +2363,61 @@ int loom_coral_quantize(int trk)
 
 int loom_coral_active_track(int trk)
 {
-    return trk >= 0 && trk < NTRK && loom_coral_preset(trk) != LOOM_CORAL_OFF &&
+    return trk >= 0 && trk < NTRK && loom_coral_enabled(trk) &&
            proj.trk[trk].par[TP_ENGINE] != EG_DRUMLINE;
 }
 
 static void loom_coral_release_track(int trk)
 {
     int i;
-    for (i = 0; i < loom_coral_old_n; i++)
+    for (i = 0; i < loom_coral_old_n; i++) {
         engine_key(trk, loom_coral_old[i], 0, 0);
+        chord_del(loom_coral_old[i]);
+    }
     loom_coral_old_n = 0;
+}
+
+static void loom_coral_diff_output(int trk, int step_record);
+static void loom_coral_apply_track(int trk);
+
+void loom_coral_set_enabled(int trk, int enabled)
+{
+    if (trk < 0 || trk >= NTRK) return;
+    loom_coral_enabled_tracks[trk] = (uint8_t)(enabled != 0);
+    mark_dirty();
+    loom_coral_apply_track(trk);
 }
 
 static void loom_coral_apply_track(int trk)
 {
     coral_chord_config_t cfg;
-    int preset;
     if (!loom_coral_active_track(trk)) {
-        loom_coral_release_track(loom_coral_track >= 0 ? loom_coral_track : trk);
+        if (loom_coral_track >= 0)
+            loom_coral_release_track(loom_coral_track);
         coral_chord_reset(&loom_coral);
         loom_coral_track = trk;
         return;
     }
-    loom_coral_release_track(loom_coral_track >= 0 && loom_coral_track != trk ? loom_coral_track : trk);
     coral_chord_defaults(&cfg);
-    preset = loom_coral_preset(trk);
     cfg.scale = (uint8_t)loom_coral_scale(trk);
     cfg.quantize = (uint8_t)loom_coral_quantize(trk);
-    cfg.tonic = 0;
+    cfg.tonic = (uint8_t)loom_coral_tonic(trk);
     cfg.octave = (int8_t)(ui.oct + 1);
-    if (preset != LOOM_CORAL_TOP_LOCK) {
-        cfg.top[0].type = CORAL_TYPE_DEFAULT;
-        cfg.top[0].add = 0;
-        switch (preset) {
-        case LOOM_CORAL_MAJOR: cfg.top[0].type = CORAL_T_MAJ; break;
-        case LOOM_CORAL_MINOR: cfg.top[0].type = CORAL_T_MIN; break;
-        case LOOM_CORAL_SUS2: cfg.top[0].type = CORAL_T_SUS2; break;
-        case LOOM_CORAL_SUS4: cfg.top[0].type = CORAL_T_SUS4; break;
-        case LOOM_CORAL_7TH: cfg.top[0].type = CORAL_T_MAJ; cfg.top[0].add = CORAL_A_b7; break;
-        case LOOM_CORAL_ADD9: cfg.top[0].type = CORAL_T_MAJ; cfg.top[0].add = CORAL_A_9; break;
-        default: break;
-        }
+    if (loom_coral_track == trk) {
+        coral_chord_config(&loom_coral, &cfg);
+        loom_coral_diff_output(trk, 0);
+        return;
     }
+    if (loom_coral_track >= 0)
+        loom_coral_release_track(loom_coral_track);
     coral_chord_init(&loom_coral, &cfg);
     loom_coral_old_n = 0;
     loom_coral_track = trk;
-    if (preset != LOOM_CORAL_TOP_LOCK) {
-        coral_chord_key(&loom_coral, 1, 1);
-        coral_chord_key(&loom_coral, 1, 0);
-    }
 }
 
 static void loom_coral_sync_track(int trk)
 {
-    if (loom_coral_track != trk)
+    if (loom_coral_track != trk || loom_coral.cfg.octave != (int8_t)(ui.oct + 1))
         loom_coral_apply_track(trk);
 }
 
@@ -2421,9 +2429,12 @@ static void loom_coral_diff_output(int trk, int step_record)
     for (i = 0; i < n; i++) next[i] = out->note[i];
     for (i = 0; i < loom_coral_old_n; i++) {
         for (j = 0; j < n && loom_coral_old[i] != next[j]; j++) {}
-        if (j == n) engine_key(trk, loom_coral_old[i], 0, 0);
-        chord_del(loom_coral_old[i]);
+        if (j == n) {
+            engine_key(trk, loom_coral_old[i], 0, 0);
+            chord_del(loom_coral_old[i]);
+        }
     }
+
     for (i = 0; i < n; i++) {
         for (j = 0; j < loom_coral_old_n && next[i] != loom_coral_old[j]; j++) {}
         if (j == loom_coral_old_n) {
@@ -2440,10 +2451,12 @@ static void loom_coral_diff_output(int trk, int step_record)
     for (i = 0; i < n; i++) loom_coral_old[i] = next[i];
 }
 
-void loom_coral_set_preset(int trk, int preset)
+void loom_coral_set_tonic(int trk, int tonic)
 {
     if (trk < 0 || trk >= NTRK) return;
-    loom_coral_presets[trk] = (uint8_t)(preset >= 0 && preset < LOOM_CORAL_PRESETS ? preset : LOOM_CORAL_OFF);
+    tonic %= 12;
+    if (tonic < 0) tonic += 12;
+    loom_coral_tonics[trk] = (uint8_t)tonic;
     mark_dirty();
     loom_coral_apply_track(trk);
 }
@@ -3045,13 +3058,21 @@ static void key_up(int k)
     int trk = sel_trk(), m = ui.kmode[k];
     ui.kmode[k] = KM_NONE;
     switch (m) {
-    case KM_CORAL:
-        loom_coral_sync_track(trk);
-        coral_chord_key(&loom_coral, k, 0);
-        loom_coral_diff_output(trk, ui.rec_armed && !playing());
-        if (ui.rec_armed && !playing())
-            step_rec_key_up();
+        case KM_CORAL:
+        if (is_aux(trk))
+            trk = inst_trk();
+        if (loom_coral_active_track(trk)) {
+            int was_sounding = loom_coral_old_n > 0;
+            loom_coral_sync_track(trk);
+            coral_chord_key(&loom_coral, k, 0);
+            loom_coral_diff_output(trk, ui.rec_armed && !playing());
+            if (was_sounding && loom_coral_old_n == 0 && ui.rec_armed && !playing())
+                step_rec_key_up();
+        } else if (loom_coral_track >= 0) {
+            loom_coral_release_track(loom_coral_track);
+        }
         break;
+
     case KM_MUTE: {                               /* a kit track's black key on Arrange: its mute, if no sound was */
         int b = ui.knote[k] & 0x7F;
         if (!(ui.knote[k] & 0x80) && b < NSEQT && is_drum(b))
@@ -3730,6 +3751,10 @@ static __attribute__((noinline)) void slot_effect(int pg, int ef, int d)
                 return;
             ef = EFX_ORDER[at];
         } while (!slot_fits(pg, ef, EFX[ef].xdef[0]));
+    }
+    if (ef == EF_DJFX && !slot_fits(pg, ef, EFX[ef].xdef[0])) {
+        say("DJFX", "one looper only");
+        return;
     }
     if (ef == par[TP_SLOT[q][SL_EF]])            /* (the one in use: as it is) */
         return;
@@ -4650,6 +4675,8 @@ static __attribute__((noinline)) int knob_reset(int k)
                                          : is_fx(st) ? tp_info_par(TP_LEVEL, par)->def : 127;   /* (100 %, as a
                                                                   * new track's: insert 1 went to 79 %, #112) */
         slot_put(sp, j, v);
+    } else if (pg == P_VINYL && k == 0) {
+        master_to(MS_VINYL, project_master_def(MS_VINYL));
     } else if (pg == P_MASTER || pg == P_MFILT || pg == P_MASTER3 || (pg == P_THROWS && k > 0)) {
         const int m = mst_m(pg, k);
         master_to(m, project_master_def(m));
@@ -4736,6 +4763,10 @@ static void knob_do(int k, int32_t e)
     case P_BAR:     bar_knob(k, e); return;
     case P_EUC:     eu_knob(k, e); return;
     case P_MASTER: case P_MFILT: case P_MASTER3: master_knob(k, e); return;
+    case P_VINYL:
+        if (k == 0)
+            master_to(MS_VINYL, clampi(proj.master[MS_VINYL] + e, 0, master_max(MS_VINYL)));
+        return;
     case P_SETUP:   setup_knob(k, e); return;
     case P_STATUS:  debug_knob(k, e); return;
     case P_GLFO:    glfo_knob(k, e); return;
@@ -4765,14 +4796,14 @@ static void knob_do(int k, int32_t e)
         return;
     }
     if (ui.page == P_PLAY2 && trk >= 0 && trk < NTRK && !is_drum(trk) &&
-        (k == 1 || k == 2 || (k == 3 && loom_coral_preset(trk) != LOOM_CORAL_OFF))) {
+        k >= 1 && k <= 3) {
         if (k == 1)
-            loom_coral_set_preset(trk, clampi(loom_coral_preset(trk) + (e > 0 ? 1 : -1), 0, LOOM_CORAL_PRESETS - 1));
+            loom_coral_set_tonic(trk, loom_coral_tonic(trk) + e);
         else if (k == 2)
             loom_coral_set_scale(trk, clampi(loom_coral_scale(trk) + (e > 0 ? 1 : -1), 0, CORAL_NSCALES - 1));
         else
             loom_coral_set_quantize(trk, clampi(loom_coral_quantize(trk) + (e > 0 ? 1 : -1), CORAL_Q_OFF, CORAL_Q_FULL));
-        say(k == 1 ? "CORAL" : k == 2 ? "CORAL SCALE" : "QUANTIZE", "changed");
+        say(k == 1 ? "KEY" : k == 2 ? "SCALE" : "QUANTIZE", "changed");
         return;
     }
     if (ui.page == P_PLAY2 && k == 0 && grp_knob(trk)) {   /* GROUP: drums or melodic (trk_drums) */

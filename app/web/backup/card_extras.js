@@ -22,13 +22,13 @@ const CARD_SAMPLES = {
     await bankToCard(new CardFiles(link), data, onProgress);
   },
 };
-// a mark that the backup came from LOOM-8 SD (one byte): the standard build's backup page says what a restore there
+// a mark that the backup came from Monster Machine SD (one byte): the standard build's backup page says what a restore there
 // leaves out (app/web/backup/extras.js SD_MARK)
 const SD_MARK = {
   tag: "LSD1",
   what: "",
   async backup() { return new Uint8Array([1]); },
-  check() { return "made by LOOM-8 SD, with projects 1 to 3 (projects 4 to 16 stay on the card as they are)"; },
+  check() { return "made by Monster Machine SD, with projects 1 to 3 (projects 4 to 16 stay on the card as they are)"; },
   async restore(link, data, onProgress = () => {}) { onProgress(1); },
 };
 // a backup made with no card in the FM-1 (fm1-base's page: the parts left out of it)

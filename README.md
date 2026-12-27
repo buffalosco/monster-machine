@@ -1,6 +1,6 @@
-# LOOM-8 for the M-VAVE FM-1
+# Monster Machine for the M-VAVE FM-1
 
-LOOM-8 turns the M-VAVE FM-1 into a pocket groovebox: eight instrument tracks, each in its own colour, on
+Monster Machine is standalone groovebox firmware for the M-VAVE FM-1: eight instrument tracks, each in its own colour, on
 fourteen engines (nine synths: knit, rayon, jacquard, bellows, cane, voile, lace, tartan and acid, a TB-303; a sample player, a break slicer, a grain cloud, a drum kit, and MIDI out to drive another synth), 176 factory presets and 64 of your own; a sequencer of up to 256 steps with step tricks and parameter locks; players (arp,
 strum, hold); weave, which crosses two patterns (bar by bar, step by step, or one's rhythm with the other's
 notes); throws (momentary effects); a conductor track that moves the song through a progression; two
@@ -13,11 +13,99 @@ discipline and Polly's menu paradigm.
 - **Read the manual**: [docs/MANUAL.md](docs/MANUAL.md), with a ten-minute quick start, worked examples, and a cheat sheet of every page and setting
 - **Try it in your browser** (no FM-1 needed): <https://charlesvestal.github.io/fm1-loom/emu/>
 - **Install it** (Chrome or Edge, with the FM-1 plugged in): <https://charlesvestal.github.io/fm1-loom/install/>
-- **LOOM-8 SD**, for samples from a card: <https://charlesvestal.github.io/fm1-loom/install/card/>. It needs a FAT32 card of 32 GB or less, in the m-card mod or as a USB drive.
+- **Monster Machine SD**, for samples from a card: <https://charlesvestal.github.io/fm1-loom/install/card/>. It needs a FAT32 card of 32 GB or less, in the m-card mod or as a USB drive.
 - **Download the firmware file**: [releases](https://github.com/charlesvestal/fm1-loom/releases)
 
 Installing is at your own risk, though it's hard to get stuck: the web installer can put M-VAVE's
 firmware back, and an FM-1 that keeps crashing starts in a safe mode.
+
+## Using Monster Machine
+
+### Controls and navigation
+
+The keyboard has 16 white keys in the bottom row and 11 black keys in the top row. Turn **ALGORITHM** to choose a track.
+Press a page button, then turn **SELECT** to move through that button's pages. A button usually reopens its last-used
+page; press it again to return to its first page. **KNOB 1–4** change the four values shown along the bottom of the
+screen. **PRESETS** changes the current page's item, such as a sound or effect.
+
+Press **SEL** for the current page's list. Turn **SELECT** to choose a row and **ALGORITHM** to change its value.
+Press **SEL** to apply an action or enter a submenu; press **HOME** to go back. A question asks for **SEL** to confirm
+or **HOME** to cancel. Hold **HOME** while turning a knob to restore its default. Hold **HOME** and press **REC** to
+undo the last edit; hold **HOME** and press **PLAY** to redo it.
+
+| Button | Pages and purpose |
+| --- | --- |
+| **HOME** | **Arrange** chooses scenes and sets tempo/groove; **Song** orders scenes into a song. |
+| **SEQ** | **Steps** edits notes and hits; **Feel** changes groove and step movement; **Euclid** generates rhythms. |
+| **EDIT** | Sound engine, note-playing behavior, and output. Pages vary by engine; kits and the conductor have specialized pages. |
+| **ENV** | Amp, filter, filter-envelope, and modulation-envelope controls; kits and acid have specialized pages. |
+| **LFO** | Track LFO controls and, where available, a second LFO page. |
+| **FX** | Track Insert 1/2, Sends, performance Throws, and the global Vinyl page. |
+| **ARP** | Players such as arp, strum, and hold; **Weave** combines patterns. |
+| **GLO** | **Mix**, shared **FX I/II**, **Master EQ**, **Master FX**, **Master Filter**, **Master Out**, and global pages. |
+
+### Sequencer: write, edit, and clear
+
+On **Steps**, hold **SEQ** and play a note or chord. Release **SEQ**, then press white keys to place it on steps. Press
+a step again to clear its notes. On a drum track, choose a sound with a black key, then use white keys to place or
+remove that sound on steps. Tap **SEQ** to play live without changing the pattern.
+
+#### Select, edit, and move notes
+
+Hold a white step key to select that step. To edit several steps together, keep holding the first step, press the
+other step keys, then turn a knob. With a step held, the knobs edit:
+
+| Knob | Step value |
+| --- | --- |
+| **KNOB 1** | Velocity |
+| **KNOB 2** | Note length |
+| **KNOB 3** | Chance |
+| **KNOB 4** | Pitch; a chord moves together |
+
+While holding a step, turn **SELECT** to nudge it earlier or later by up to half a step. Press **OCT− / OCT+** to move
+the selected step left or right on the grid. For chord notes, press **SEL** while holding the step to see its notes;
+choose **REMOVE** to delete one tone. The same list has step copy/paste actions. To replace the chord, tap **SEQ**,
+play the new notes, then tap **SEQ** again.
+
+- **Clear one or more steps:** hold their white keys, press **SEL**, and choose **CLEAR STEP**. This removes their notes
+  and locks. Choose **CLEAR STEP LOCKS** to remove only the locks.
+- **Clear a whole pattern:** on **Steps**, press **SEL** and choose **CLEAR** in the Pattern section. Turn **ALGORITHM**
+  to choose **Notes**, **Locks**, or **Notes and Locks**, then press **SEL**. This empties the selected pattern but
+  keeps its numbered slot.
+- **Silence a track without erasing its pattern:** turn **KNOB 1 (PATTERN)** to **–**.
+- **Clear or delete a bar:** use **OCT− / OCT+** to choose the bar, press **SEL**, then choose **CLEAR BAR** to empty it
+  or **DEL BAR** to remove it.
+
+To record notes in real time, tap **REC** on Steps, then play. Press **OCT+** to tie a held note into another step;
+press **OCT− / OCT+** without a key held to move the recording cursor. Hold **REC** while moving the cursor to clear a
+step. Tap **REC** again to finish. Hold **SEL** and press **PLAY** to stop all currently sounding notes.
+
+### Coral Chord
+
+On melodic tracks, **Top Lock** is active by default. On **EDIT → Output**, **KNOB 2 (KEY)** sets the tonic,
+**KNOB 3 (SCALE)** selects a scale, and **KNOB 4 (QUANTIZE)** chooses Off, Basic, or Full. The top-row black keys
+select and latch chord forms; choosing another replaces the latched form, and tapping the selected form again clears
+the latch. The rightmost black key toggles HOLD. The lower white keys play roots. Live chords can be recorded when
+recording is armed.
+
+### Effects
+
+Track audio runs through **Insert 1 → Insert 2**. Track sends feed the two shared effects, **FX I** and **FX II**;
+**Master FX** processes the overall mix. Choose an effect with **PRESETS**, shape it with **KNOB 1–3**, and set its
+output **MIX** with **KNOB 4**. Press **SEL** for extra controls. Effects that need memory may show **no memory** and
+be unavailable until another effect is turned off or reduced.
+
+| Effect | What it does |
+| --- | --- |
+| Drive, Rat, Fold, Crush, Ring | Saturation, distortion, wave folding, lo-fi bit/sample-rate reduction, and ring modulation. |
+| Tilt, Tape, Sampler, Lofi | Tone shaping, tape-like warmth/wobble, sampler character, and worn lo-fi sound. |
+| Tremolo, Gate, Phaser, Univibe | Volume/pan motion, rhythmic chopping, sweeping notches, and a slow swirl. |
+| Chorus, Juno, Autowah | Thickening, classic chorus, and playing-responsive filtering. |
+| Delay, Rumble, Reverb | Timed echoes, kick-responsive bass resonance, and space. |
+| DJFX | A stereo loop/chop effect. Knob 1 sets chop length, knob 2 sets speed/direction, and knob 3 sets **INTENSITY**; knob 4 remains the output mix. Only one DJFX looper can run at a time. |
+
+**Vinyl Sim** is a separate global processor, not an item in the effect list. On **FX → Vinyl**, turn **KNOB 1
+(VINYL)** from 0 (off) to 100 for filtering, warmth, and surface noise.
 
 The design is in `docs/superpowers/specs/2026-10-15-xy1-design.md`.
 
@@ -28,9 +116,9 @@ own samples and wavetables (Serum or Vital WAVs, for jacquard) load on the Sampl
 
 ## Building and testing
 
-LOOM-8 is an app (`app/`) on fm1-base, a git submodule (`base/`): clone with `--recursive`. See `BUILDING.md`.
+Monster Machine is an app (`app/`) on fm1-base, a git submodule (`base/`): clone with `--recursive`. See `BUILDING.md`.
 `tests/run_tests.sh` runs everything on the host, silently (the audio goes to WAV files). `LICENSING.md` says
-where the code comes from. LOOM-8 is GPL-3.0-only as a whole (`COPYING`), for its acid engine and 909 models; most of its files are
+where the code comes from. Monster Machine is GPL-3.0-only as a whole (`COPYING`), for its acid engine and 909 models; most of its files are
 MPL-2.0 (`LICENSE`), each on its own.
 
 ## Credits
@@ -42,10 +130,10 @@ Orchestra 2 Community Edition (CC0). The fonts: Barlow and Terminus (SIL OFL 1.1
 Bluetooth MIDI and Bluetooth audio: Optimist's own stack by Henri David (MPL-2.0, in fm1-base), with Android's SBC
 encoder (Apache-2.0) and micro-ecc by Kenneth MacKay (BSD-2-Clause); the radio's start-up tables and calibration
 after JieLi's AC79 SDK (Apache-2.0).
-LOOM-8 SD's USB drives: the USB host's mass-storage code in felucca-bsp follows MDJ by Midlife Crisis Management
+Monster Machine SD's USB drives: the USB host's mass-storage code in felucca-bsp follows MDJ by Midlife Crisis Management
 (<https://mdj.mlcmgmt.workers.dev>, MPL-2.0).
 The idea of a browser emulator: Groove OS.
 The conductor's chord kept across a song's bar lines: a fix from [HeiaH-Shroom](https://github.com/HeiaH/HeiaH-Shroom), Lucien Kreiser's fork of LOOM-8.
 
-LOOM-8's way of working owes a great deal to teenage engineering's OP-XY; LOOM-8 is not affiliated with
+Monster Machine's way of working owes a great deal to teenage engineering's OP-XY; Monster Machine is not affiliated with
 teenage engineering.

@@ -522,7 +522,7 @@ static int param_of(const char *s);
 static void mod_target(const char *tw, const char *pw, int *tgt, int *param);
 static const char *const MN[NMS] = {"lo", "mid", "hi", "clip", "color", "camount", "ctone", "cmix", "perc", "mel",
                                     "comp", "pump", "pumpby", "release", "accent", "level", "ck3", "cx1", "cx2",
-                                    "cx3", "cx4", "dfilt", "melf", "mfilt", "fres"};   /* (color .. cmix, ck3 .. cx4:
+                                    "cx3", "cx4", "dfilt", "melf", "mfilt", "fres", "vinyl"};   /* (color .. cmix, ck3 .. cx4:
                                     * the slot, Master FX; dfilt .. fres: Master Filter, the drums', the melodic
                                     * group's, the mix's, their resonance) */
 /* fm1-base's expect, for LOOM-8's own state with one value */

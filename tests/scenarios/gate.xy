@@ -23,7 +23,7 @@ expect par2.camt 23
 # the rate a division at a time: 1/16 to 1/8T
 turn K2 1
 expect par2.ctone 58
-# on from it the phaser, and back; the list's last is the reverb (18)
+# on from it the phaser, and back; DJFX (20) is now the last effect
 turn PRESET 1
 wait 300
 expect par2.ctype 11
@@ -32,4 +32,4 @@ wait 300
 expect par2.ctype 19
 turn PRESET 30
 wait 300
-expect par2.ctype 18
+expect par2.ctype 20

@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* LOOM-8: the project (everything that is saved), the app's entry points and its half of the contract with fm1-base
+/* Monster Machine: the project (everything that is saved), the app's entry points and its half of the contract with fm1-base
  * (base/device/unity.c, base/host/plat_host.c). Included first by fm1-base's unity build and by its simulator. */
 #pragma once
 #include <stdint.h>
 #include "coral_chord.h"
-#define GET_SOUNDS "install sounds: bit.ly/fm1-loom8"   /* (our site: its installer adds LOOM-8's own sounds and what
+#define GET_SOUNDS "install sounds: bit.ly/fm1-loom8"   /* (our site: its installer adds Monster Machine's own sounds and what
                                                   * the resource region lacks; the hub's writes the package alone. From its
                                                   * ninth letter on, "sounds: ...": jacquard's picture in large type) */
 #define SYNC_AT 16u                              /* proj.rsv[9] / SYNC_AT (its high four bits): Setup's SYNC, SYNC_MS's
@@ -19,9 +19,9 @@ extern const int16_t SYNC_MS[16];
 #include "dsp/synth.h"
 #include "dsp/fx.h"
 
-#define APP_NAME "LOOM-8"
+#define APP_NAME "Monster Machine"
 #define APP_BLOCK 256u                  /* frames a render (5.8 ms): fm1-base's USB audio input takes 256-frame halves
-                                         * at most (felucca-bsp usb.c); LOOM-8's own platform had 512-frame halves,
+                                         * at most (felucca-bsp usb.c); Monster Machine's own platform had 512-frame halves,
                                          * each rendered as two 256-frame calls, which is what the simulator always did */
 #define FM1B_UAC_DEEP 1                 /* the USB audio input a half deeper: a song's busy blocks take most of their
                                          * time, which ran fm1-base's ring dry (holds in a recording; base/device/unity.c) */
@@ -29,7 +29,7 @@ extern const int16_t SYNC_MS[16];
                                          * strip_begin). 60 rows until 2026-12-22: the 9.6 KB are the engine's code
                                          * now (tools/ram_far.py), which gives the main loop, the drawing too, more time
                                          * than the third strip takes */
-#define APP_SYS_TEXT                    /* fm1-base's own screens (crash, update, restore, calibration) in LOOM-8's faces:
+#define APP_SYS_TEXT                    /* fm1-base's own screens (crash, update, restore, calibration) in Monster Machine's faces:
                                          * gfx_loom.c app_sys_*; fm1-base's are then not linked (18 KB) */
 
 /* the store, all in the data area: the panel calibration (the platform's, where every fm1-base firmware keeps it),
@@ -39,8 +39,8 @@ extern const int16_t SYNC_MS[16];
  * projects, up to the calibration) and fm1-base's PLAT_XDATA1 0xE5000..0xFBFFF (92 KB, above the update's staging);
  * app.c checks that no store object lies in them. The app area reaches 0x97000 (fm1.toml app_end, since 0.19: what
  * was PLAT_XDATA0, the bank's third window, 16 KB).
- * Nothing of LOOM-8's is left free in the data area; above it, 0xE0000..0xE4FFF is the update's staging and
- * 0xFC000.. Felucca's settings pair (neither LOOM-8's). LOOM-8 was never released, so this map did not have to
+ * Nothing of Monster Machine's is left free in the data area; above it, 0xE0000..0xE4FFF is the update's staging and
+ * 0xFC000.. Felucca's settings pair (neither Monster Machine's). Monster Machine was never released, so this map did not have to
  * keep its own platform's (four slots); it does, but for the fourth slot: the same numbers at the same places, so
  * what a development build saved in slots 1 to 3 and the presets carry over (the sample bank moved: upload it
  * again) */
@@ -230,7 +230,7 @@ int loom_render_start(int scene, int loops);   /* the song (scene < 0) or a scen
 int loom_render_playing(void);          /* 0 once it has ended */
 #endif
 
-/* the host simulator's part (host.c): LOOM-8's checks and commands, the screen reader's dump */
+/* the host simulator's part (host.c): Monster Machine's checks and commands, the screen reader's dump */
 #ifdef PLAT_HOST
 #define APP_HOST_EXPECT
 int app_expect(const char *what, int *got);
@@ -247,7 +247,7 @@ void app_host_ms(void);
 #define APP_HOST_CPU2                   /* the second core simulated in host.c (its work counted apart) */
 #endif
 
-/* LOOM-8's own platform extras, beyond fm1-base's plat.h (its second core too: fm1.toml cpu2 = true): on the FM-1 in
+/* Monster Machine's own platform extras, beyond fm1-base's plat.h (its second core too: fm1.toml cpu2 = true): on the FM-1 in
  * plat_loom.c (felucca-bsp's helpers), in the simulator in host.c */
 uint32_t plat_cpu_peak_pct(void);       /* the render's peak load since the last call, % */
 uint32_t plat_cycles(void);             /* a cycle counter for the profiler (ISR) */
@@ -276,7 +276,7 @@ void app_usb_port(void);                         /* USB PORT or CARD changed (ap
 #define DEBUG_BUILD (APP_VERSION[0] == 'D' && APP_VERSION[1] == 'E' && APP_VERSION[2] == 'V' && \
                      (!APP_VERSION[3] || APP_VERSION[3] == 'T'))   /* DEV, or the load test's DEVTEST */
 #define PROJ_MAGIC 0x384D4F4Cu          /* "LOM8" (was "XXY1": XY-1's projects start fresh) */
-#define PROJ_FORMAT 40u                 /* (10, 0.5-beta's, to 12 load too: project.c migrate_old; older ones do not)
+#define PROJ_FORMAT 41u                 /* (10, 0.5-beta's, to 12 load too: project.c migrate_old; older ones do not)
                                          * 40: the tricks' chances (patterns_t tcond, comp's top bits: pattern.h TC_OF;
                                          *     older: every trick always);
                                          * 39: each drum's filter envelope (synth.h TP_DFE0: 22 values a track; older: as
@@ -400,15 +400,14 @@ extern settings_t proj;                 /* the project's settings (RAM) */
 extern uint8_t proj_par[NALLTRK][NTP];  /* the tracks' par[] as one contiguous array: what the synth and the
                                          * sequencer read (engine_init gets it); engine_set / engine_set_all
                                          * keep it in step with proj.trk[].par (the UI writes those) */
-enum { LOOM_CORAL_OFF, LOOM_CORAL_DIATONIC, LOOM_CORAL_MAJOR, LOOM_CORAL_MINOR,
-       LOOM_CORAL_SUS2, LOOM_CORAL_SUS4, LOOM_CORAL_7TH, LOOM_CORAL_ADD9,
-       LOOM_CORAL_TOP_LOCK, LOOM_CORAL_PRESETS };
-int loom_coral_preset(int trk);
+int loom_coral_tonic(int trk);
 int loom_coral_scale(int trk);
 int loom_coral_quantize(int trk);
-void loom_coral_set_preset(int trk, int preset);
+int loom_coral_enabled(int trk);
+void loom_coral_set_tonic(int trk, int tonic);
 void loom_coral_set_scale(int trk, int scale);
 void loom_coral_set_quantize(int trk, int quantize);
+void loom_coral_set_enabled(int trk, int enabled);
 int loom_coral_active_track(int trk);
 void loom_coral_init(void);
 extern patterns_t pats;                 /* its patterns, lanes, scenes, song (pool) */

@@ -199,7 +199,7 @@ print(json.dumps([[c, a] for c, a, _, _ in ls.frames(img)]))`));
   check(`the upload's frames: as loom_samples.py sends them (${fr.length})`, JSON.stringify(fr) === JSON.stringify(pyFr));
 }
 // findLink: the FM-1's ports as each system names them, found as fm1-base's web/fm1ports.js finds FM-1s: every port
-// asked the screen reader's HELLO (F0 7D 53 52 01 01 F7), and only the one that answers as LOOM-8 sent LOOM-8's own
+// asked the screen reader's HELLO (F0 7D 53 52 01 01 F7), and only the one that answers as Monster Machine sent Monster Machine's own
 // SysEx (F0 7D 46 4C ..., PING 25). fw: what the port answers HELLO with (null: other gear, which answers nothing)
 {
   const fm1 = (names, opts = {}) => {
@@ -221,26 +221,26 @@ print(json.dumps([[c, a] for c, a, _, _ in ls.frames(img)]))`));
           if (!fw) return;
           if (d[1] === 0x7D && d[2] === 0x53 && d[3] === 0x52 && d[4] === 1)
             reply([0xF0, 0x7D, 0x53, 0x52, 1, 1, ...[...`${fw}\0https://x/words/1.json`].map((c) => c.charCodeAt(0)), 0xF7]);
-          if (ping && /^LOOM-8/.test(fw) && d[1] === 0x7D && d[2] === 0x46 && d[3] === 0x4C && d[4] === 25)
+          if (ping && /^Monster Machine/.test(fw) && d[1] === 0x7D && d[2] === 0x46 && d[3] === 0x4C && d[4] === 25)
             reply([0xF0, 0x7D, 0x46, 0x4C, 25, 0, 0xF7]);
         } };
       ins.push(input); outs.push(output);
     }
     return { midi: { inputs: new Map(ins.map((p, i) => [i, p])), outputs: new Map(outs.map((p, i) => [i, p])) }, sent };
   };
-  const L8 = "LOOM-8 0.14";
-  // only the HELLO for gear that isn't LOOM-8: never LOOM-8's SysEx (7D 46 4C)
+  const L8 = "Monster Machine 0.14";
+  // only the HELLO for gear that isn't Monster Machine: never Monster Machine's SysEx (7D 46 4C)
   const onlyHello = (sent, other) => sent.filter(([n]) => other.test(n)).every(([, h]) => h === "125 83 82 1");
   const cases = [
     ["macOS: an earlier firmware's name", [["IAC Driver Bus 1", "IAC Driver Bus 1"], ["X0X FM-1", "X0X FM-1", L8]], true],
-    ["Windows: the ends named apart", [["LOOM-8 FM-1", "MIDIOUT2 (LOOM-8 FM-1)", L8], ["loopMIDI", "loopMIDI"]], true],
-    ["Windows: numbered", [["LOOM-8 FM-1 0", "LOOM-8 FM-1 1", L8], ["Digital Piano", "Digital Piano"]], true],
+    ["Windows: the ends named apart", [["Monster Machine FM-1", "MIDIOUT2 (Monster Machine FM-1)", L8], ["loopMIDI", "loopMIDI"]], true],
+    ["Windows: numbered", [["Monster Machine FM-1 0", "Monster Machine FM-1 1", L8], ["Digital Piano", "Digital Piano"]], true],
     ["Windows: USB-MIDI", [["USB-MIDI", "USB-MIDI", L8]], true],
     ["a name no list knows (MIDI Device)", [["MIDI Device", "MIDI Device", L8], ["Digital Piano", "Digital Piano"]], true],
     ["Windows: a second one (2- Port 1)", [["Digital Piano", "Digital Piano"], ["2- Port 1", "2- Port 1", L8]], true],
-    ["a dev build (LOOM-8 DEV)", [["Port 1", "Port 1", "LOOM-8 DEV"]], true],
+    ["a dev build (Monster Machine DEV)", [["Port 1", "Port 1", "Monster Machine DEV"]], true],
     ["other gear only", [["Digital Piano", "Digital Piano"]], false],
-    ["a Bluetooth port passed over", [["LOOM-8 Bluetooth", "LOOM-8 Bluetooth", L8]], false],
+    ["a Bluetooth port passed over", [["Monster Machine Bluetooth", "Monster Machine Bluetooth", L8]], false],
   ];
   for (const [what, names, found] of cases) {
     const { midi, sent } = fm1(names);
@@ -255,13 +255,13 @@ print(json.dumps([[c, a] for c, a, _, _ in ls.frames(img)]))`));
     check(`seekLink: ${what}: "${m}"`, !r.link && re.test(m) && onlyHello(sent, /MIDI Device|Piano/));
   };
   await msg([["MIDI Device", "MIDI Device", "X0X 1.2"], ["Digital Piano", "Digital Piano"]], {},
-    /running X0X 1\.2, not LOOM-8\. Install LOOM-8 on the install page/, "another firmware refused");
-  await msg([["LOOM-8 FM-1", "LOOM-8 FM-1", "LOOM-8 0.4", false]], {}, /LOOM-8 0\.4 didn't answer.*Update LOOM-8 on the install page/,
-    "a LOOM-8 without PING");
-  await msg([["FM-1", "FM-1"]], {}, /An FM-1 is connected, but LOOM-8 didn't answer.*update mode/, "an FM-1 not running LOOM-8 (update mode, stock)");
-  await msg([["LOOM-8 FM-1", "LOOM-8 FM-1", L8]], { busy: true }, /An FM-1 is connected, but LOOM-8 didn't answer.*other apps/,
+    /running X0X 1\.2, not Monster Machine\. Install Monster Machine on the install page/, "another firmware refused");
+  await msg([["Monster Machine FM-1", "Monster Machine FM-1", "Monster Machine 0.4", false]], {}, /Monster Machine 0\.4 didn't answer.*Update Monster Machine on the install page/,
+    "a Monster Machine without PING");
+  await msg([["FM-1", "FM-1"]], {}, /An FM-1 is connected, but Monster Machine didn't answer.*update mode/, "an FM-1 not running Monster Machine (update mode, stock)");
+  await msg([["Monster Machine FM-1", "Monster Machine FM-1", L8]], { busy: true }, /An FM-1 is connected, but Monster Machine didn't answer.*other apps/,
     "a port another app holds");
-  await msg([["Digital Piano", "Digital Piano"]], {}, /^No FM-1 running LOOM-8 found/, "nothing");
+  await msg([["Digital Piano", "Digital Piano"]], {}, /^No FM-1 running Monster Machine found/, "nothing");
 }
 { // 5. a wavetable (E_WT: raw int8 frames) in a bank sampleio.py makes: read back (keptOf) and built again, byte for byte
   const out = join(dir, "wt.bin");

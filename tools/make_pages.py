@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MPL-2.0
-"""Make the LOOM-8 site for GitHub Pages (https://charlesvestal.github.io/fm1-loom/):
+"""Make the Monster Machine site for GitHub Pages (https://charlesvestal.github.io/fm1-loom/):
 
-  index.html                    what LOOM-8 is, and the ways in: try, install, download, manual, source
+  index.html                    what Monster Machine is, and the ways in: try, install, download, manual, source
   manual/index.html             docs/MANUAL.md as a page (tools/make_manual.py), its screenshots in img/
   img/                          screenshots (docs/img)
-  emu/                          LOOM-8 in the browser (app/build/emu, from ./build.sh --web)
+  emu/                          Monster Machine in the browser (app/build/emu, from ./build.sh --web)
   words/                        the screen reader's words files (app/web/words, from app/words.tsv)
   install/index.html            the web installer (fm1-base's web/installer.html, with fm1ports.js, fm1pkg.js, fm1ota.js and
                                 the package's metadata inlined; Chrome or Edge, Web MIDI)
@@ -17,14 +17,14 @@
                                 browser (app/web/export/: the page, worker.js and render.js; extras.js written beside them
                                 for the backup's samples; the emulator's app.wasm, fetched from ../emu/app.wasm; "Read from
                                 the FM-1": export_lib() inlined)
-  firmware/loom-VERSION.fwsc    the package the installer writes; also the download
-  firmware/loom-VERSION-res.bin the resource region beside it, which the installer writes after it
+  firmware/monstermachine-VERSION.fwsc    the package the installer writes; also the download
+  firmware/monstermachine-VERSION-res.bin the resource region beside it, which the installer writes after it
   firmware/m-bootloader-X.Y.fwsc  m-bootloader (MIT, fm1-base's web/m-bootloader), offered after the firmware
 
-  tools/make_pages.py app/build/loom-0.1.fwsc 0.1 OUT_DIR [app/build/loom-card-0.1.fwsc]
-  (with the card build's package: install/card/, its installer, and firmware/loom-card-VERSION.fwsc beside the other)
+  tools/make_pages.py app/build/monstermachine-0.1.fwsc 0.1 OUT_DIR [app/build/monstermachine-card-0.1.fwsc]
+  (with the card build's package: install/card/, its installer, and firmware/monstermachine-card-VERSION.fwsc beside the other)
 
-The package must be a release build (./build.sh --release X.Y): its identity, FM-1_10XXYYZZ, is what
+The package must be a release build (./build.sh --release X.Y): its identity, FM-1_42XXYYZZ, is what
 the installer checks the download against and what the FM-1 reports after the install."""
 import hashlib
 import html
@@ -42,7 +42,7 @@ import make_site as base_site  # noqa: E402  (fm1-base's: the installer, the bac
 from make_site import product_of, strip_module  # noqa: E402
 
 REPO = "https://github.com/charlesvestal/fm1-loom"
-# the site's palette: black and white, as the pages' own stylesheets (the export page's), with LOOM-8's magenta for
+# the site's palette: black and white, as the pages' own stylesheets (the export page's), with Monster Machine's magenta for
 # links and buttons; the eight track inks (app/pages.c THEMES[0]) only in the header's threads. Every page of the site
 # wears it (dress()), whatever names its own stylesheet gives the colours, with a header to go between them.
 TRACKS = ["#e6b432", "#d66030", "#a0aa46", "#46aaa0", "#6e96c8", "#b46e96", "#d2aa78", "#96be96"]
@@ -123,8 +123,8 @@ def dress(page, here):
                     for d, t in SECTIONS)
     links += f'<a href="{REPO}">Source</a>'
     top = (f'<header class="lm-top"><a class="lm-brand" href="{up or "./"}"' + (' aria-current="page"' if not here else "") +
-           f'><span class="lm-threads" aria-hidden="true">{threads}</span>LOOM-8</a>'
-           f'<nav aria-label="LOOM-8">{links}</nav></header>')
+           f'><span class="lm-threads" aria-hidden="true">{threads}</span>Monster Machine</a>'
+           f'<nav aria-label="Monster Machine">{links}</nav></header>')
     if page.count("</head>") != 1 or not re.search(r"<body[^>]*>", page):
         raise SystemExit(f"dress: {here or 'index'}: no head or body")
     page = page.replace("</head>", SITE_CSS + "</head>")
@@ -135,8 +135,8 @@ LANDING = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LOOM-8</title>
-<meta name="description" content="LOOM-8 turns the M-VAVE FM-1 into a pocket groovebox, with eight tracks, a sequencer of up to 256 steps with tricks and locks, weave, throws, a conductor and a song.">
+<title>Monster Machine</title>
+<meta name="description" content="Monster Machine turns the M-VAVE FM-1 into a pocket groovebox, with eight tracks, a sequencer of up to 256 steps with tricks and locks, weave, throws, a conductor and a song.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
@@ -174,12 +174,12 @@ code { font-size: .9em; }
 </head>
 <body>
 <main>
-<h1>LOOM-8</h1>
+<h1>Monster Machine</h1>
 <div class="threads" aria-hidden="true">__THREADS__</div>
-<p class="lede">LOOM-8 turns your M-VAVE FM-1 into a pocket groovebox. Fill eight tracks with synths, samples,
+<p class="lede">Monster Machine turns your M-VAVE FM-1 into a pocket groovebox. Fill eight tracks with synths, samples,
 chopped-up breaks or drums, and sequence them over as many as 256 steps, with tricks and parameter locks on any step. Then weave
 two patterns together to get a third.</p>
-<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/d84QXnfulRE" title="LOOM-8 video" loading="lazy"
+<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/d84QXnfulRE" title="Monster Machine video" loading="lazy"
   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
 <div class="shots">
   <img src="img/screen-beat-playing.png" width="240" height="240" alt="The Steps page on T1, the kit, playing: the hats in pink, the playhead lit">
@@ -188,7 +188,7 @@ two patterns together to get a third.</p>
 </div>
 <div class="status"><strong>Version __VERSION__.</strong> You install and remove it like any other fm1-base
 firmware, and the installer can always put M-VAVE's own firmware back. Install at your own risk.</div>
-<nav class="ways" aria-label="Get LOOM-8">
+<nav class="ways" aria-label="Get Monster Machine">
   <a href="emu/"><strong>Try it in the browser</strong><span>Play it right here, with sound. It runs the same code as the FM-1, so you don't need one.</span></a>
   <a href="manual/"><strong>Read the manual</strong><span>Start with the ten-minute quick start, then look up any page or gesture.</span></a>
   <a href="install/"><strong>Install</strong><span>Connect your FM-1 by USB and install from Chrome or Edge. There's nothing to install on your computer.</span></a>
@@ -212,9 +212,9 @@ firmware, and the installer can always put M-VAVE's own firmware back. Install a
   <li>The FM-1 can read its screen aloud with <a href="https://charlesvestal.github.io/fm1-reader/">FM-1 Screen Reader</a>.</li>
 </ul>
 <p class="small">To go back to the official firmware, use "Back to the stock firmware" in the installer, or
-M-VAVE's own updater, M-UPGRADE, from <a href="https://www.m-vave.com/download">m-vave.com/download</a>. LOOM-8
+M-VAVE's own updater, M-UPGRADE, from <a href="https://www.m-vave.com/download">m-vave.com/download</a>. Monster Machine
 owes a lot of its way of working to teenage engineering's OP-XY. M-VAVE, FM-1 and OP-XY are trademarks of their
-owners; LOOM-8 is not affiliated with any of them.</p>
+owners; Monster Machine is not affiliated with any of them.</p>
 </main>
 </body>
 </html>
@@ -226,7 +226,7 @@ CARD_ID = "FM-1_16"                             # the card build's identity (too
 
 def both_extras():
     """the backup page's EXTRAS for both builds: the standard build's (app/web/backup/extras.js: the sample bank) and
-    LOOM-8 SD's (app/web/backup/card_extras.js: a backup's samples to the card), each in a function of its own;
+    Monster Machine SD's (app/web/backup/card_extras.js: a backup's samples to the card), each in a function of its own;
     EXTRAS.pick(identity) gives the FM-1 found its own, EXTRAS itself is the standard build's (a file opened before an
     FM-1 is found)"""
     std = (strip_module((SRC / "app" / "web" / "samples" / "loom_samples.js").read_text(encoding="utf-8")) + "\n" +
@@ -239,33 +239,33 @@ def both_extras():
 
 
 def backup_tools(conf=None):
-    """fm1-base's tool pages filled in for LOOM-8 (base_site.tool_pages): one backup page for both builds (its
-    identities FM-1_10 and FM-1_16, both_extras())"""
+    """fm1-base's tool pages filled in for Monster Machine (base_site.tool_pages): one backup page for both builds (its
+    identities FM-1_42 and FM-1_16, both_extras())"""
     conf = conf or base_site.read_conf(SRC / "app" / "fm1.toml")
-    note = ("\n  <li>The samples go in the file too. A restore sends them after LOOM-8 has said yes on its screen, which "
+    note = ("\n  <li>The samples go in the file too. A restore sends them after Monster Machine has said yes on its screen, which "
             "takes about 20 seconds more. An older backup has no samples, so a restore from it leaves the samples as they "
-            "are.</li>\n  <li>On LOOM-8 SD, your samples are files on the card, so they aren't in the file. A backup "
+            "are.</li>\n  <li>On Monster Machine SD, your samples are files on the card, so they aren't in the file. A backup "
             "holds your three projects, your presets and your kits. To keep your samples too, copy the card's "
             "<code>FM1</code> and <code>samples</code> folders to your computer, with a card reader or the m-card's "
             "drive mode. If your card is a USB drive, plug it into your computer and copy the same folders.</li>\n  "
-            "<li>To move to LOOM-8 SD, back up here, install LOOM-8 SD, then restore the backup. The restore copies its "
+            "<li>To move to Monster Machine SD, back up here, install Monster Machine SD, then restore the backup. The restore copies its "
             "samples to the card's <code>/samples/LOOM-8 bank</code> folder. Turn the FM-1 off and on after the "
             "restore to load them.</li>\n  <li>To make a WAV of a song or a scene from a backup, use "
             "<a href=\"../export/\">the export page</a>.</li>")
-    terminal = ("You can also do it from a terminal, in LOOM-8's repository: <code>python3 base/tools/fm1_backup.py</code> "
+    terminal = ("You can also do it from a terminal, in Monster Machine's repository: <code>python3 base/tools/fm1_backup.py</code> "
                 "for the projects and presets (the same files: it leaves their samples alone), and "
                 "<code>python3 tools/loom_samples.py backup</code> / <code>restore</code> for the samples (its restore "
                 "takes this page's files too).")
     return base_site.tool_pages(SRC / "app", dict(conf, id_prefix=conf["id_prefix"] + "|" + CARD_ID),
-                                {"NAME": "LOOM-8", "EXTRAS_JS": both_extras(), "EXTRA": note, "TERMINAL": terminal})
+                                {"NAME": "Monster Machine", "EXTRAS_JS": both_extras(), "EXTRA": note, "TERMINAL": terminal})
 
 
 def export_lib(backup_page=None):
     """the export page's /*LIB*/ (its "Read from the FM-1"): one function, USB, holding fm1-base's web/fm1ports.js and
-    app/web/samples/loom_samples.js (seekLink, notFound: LOOM-8 found as the samples page finds it), the backup page's
+    app/web/samples/loom_samples.js (seekLink, notFound: Monster Machine found as the samples page finds it), the backup page's
     protocol (PB) and its Link, as the filled-in backup page has them (between its "backup protocol" markers: what
-    fm1-base tests), its EXTRAS (both_extras(): LOOM-8 SD's leave the samples out), fm1-base's web/fm1files.js (CardFiles),
-    LOOM-8 SD's card (SD: app/web/card_samples/sfz.js and app/web/export/sdcard.js), then app/web/export/usb.js;
+    fm1-base tests), its EXTRAS (both_extras(): Monster Machine SD's leave the samples out), fm1-base's web/fm1files.js (CardFiles),
+    Monster Machine SD's card (SD: app/web/card_samples/sfz.js and app/web/export/sdcard.js), then app/web/export/usb.js;
     -> { readFM1, projectCard, PB }"""
     page = backup_page or backup_tools()["backup/index.html"]
     m = re.search(r"// --- backup protocol: begin[^\n]*\n(.*?)// --- backup protocol: end", page, re.S)
@@ -287,7 +287,7 @@ def web_tables():
     layout, the converters' parameters and their lists' names), as JSON; the simulator built if it is not"""
     import subprocess
     import tempfile
-    host = SRC / "app" / "build" / "host" / "loom_host"
+    host = SRC / "app" / "build" / "host" / "monstermachine_host"
     if not host.exists():
         subprocess.run(["sh", "build.sh", "--host"], cwd=SRC, check=True)
     with tempfile.TemporaryDirectory() as d:
@@ -322,7 +322,7 @@ def card_js(*parts):
 
 
 def factory_files(out):
-    """LOOM-8's own sounds as the card build's files (tools/factory_files.py), in firmware/factory/ with index.json
+    """Monster Machine's own sounds as the card build's files (tools/factory_files.py), in firmware/factory/ with index.json
     (each one's name, size and CRC-32: the card installer checks what it fetched)"""
     sys.path.insert(0, str(SRC / "tools"))
     import factory_files as ff
@@ -355,18 +355,18 @@ def sampler_files(out):
 
 
 def card_backup(out):
-    """backup/card/, LOOM-8 SD's own backup page until 0.39: a redirect to the one backup page (old links)"""
+    """backup/card/, Monster Machine SD's own backup page until 0.39: a redirect to the one backup page (old links)"""
     (out / "backup" / "card").mkdir(parents=True)
     (out / "backup" / "card" / "index.html").write_text(
-        '<!doctype html>\n<meta charset="utf-8">\n<title>Backup · LOOM-8</title>\n'
+        '<!doctype html>\n<meta charset="utf-8">\n<title>Backup · Monster Machine</title>\n'
         '<meta http-equiv="refresh" content="0; url=../">\n<link rel="canonical" href="../">\n'
-        '<p>The backup page works for LOOM-8 SD too: <a href="../">open it</a>.</p>\n', encoding="utf-8")
+        '<p>The backup page works for Monster Machine SD too: <a href="../">open it</a>.</p>\n', encoding="utf-8")
 
 
 def card_install(card, version, out, page, lib, boot, boot_name):
     """the card build's installer (install/card/): its package and resource region beside the standard build's, the same
-    installer with the card build's own steps (app/web/install_card.js: LOOM-8's sounds to the card, and the user's
-    samples from a standard LOOM-8 if they want)"""
+    installer with the card build's own steps (app/web/install_card.js: Monster Machine's sounds to the card, and the user's
+    samples from a standard Monster Machine if they want)"""
     card = Path(card)
     raw = card.read_bytes()
     product = product_of(raw)
@@ -374,7 +374,7 @@ def card_install(card, version, out, page, lib, boot, boot_name):
         raise SystemExit(f"{card}: identity {product!r}: make a release card build (./build.sh --card --release X.Y)")
     if b"FELUCCA-LOADER-1" not in raw:
         raise SystemExit(f"{card}: no update loader in it")
-    name = f"loom-card-{re.sub(r'[^A-Za-z0-9.-]', '-', version)}.fwsc"
+    name = f"monstermachine-card-{re.sub(r'[^A-Za-z0-9.-]', '-', version)}.fwsc"
     shutil.copy(card, out / "firmware" / name)
     res_src, res_name = card.with_name(card.stem + "-res.bin"), Path(name).stem + "-res.bin"
     if not res_src.exists():
@@ -385,19 +385,19 @@ def card_install(card, version, out, page, lib, boot, boot_name):
                        "boot": {"pkg": "../../firmware/" + boot_name, "version": base_site.MBOOT_VERSION,
                                 "sha256": hashlib.sha256(boot.read_bytes()).hexdigest()}})
     warn = '<p data-t="warn">'
-    page = page.replace('href="../', 'href="../../').replace(warn, '<p class="note"><b>LOOM-8 SD needs a card</b>: '
+    page = page.replace('href="../', 'href="../../').replace(warn, '<p class="note"><b>Monster Machine SD needs a card</b>: '
                         'a microSD card in the <a href="' + MCARD + '">m-card</a>, a mod that adds a card slot to the '
-                        'FM-1, or a USB drive. Without either, install <a href="../">the standard build</a>. LOOM-8 SD '
-                        'keeps its samples, LOOM-8\'s own sounds and the 909\'s cymbals on the card.</p>\n'
+                        'FM-1, or a USB drive. Without either, install <a href="../">the standard build</a>. Monster Machine SD '
+                        'keeps its samples, Monster Machine\'s own sounds and the 909\'s cymbals on the card.</p>\n'
                         '  <p>Before you install:</p>\n  <ul>\n'
                         '    <li>Use a card or drive of 32 GB or less, formatted FAT32. Cards and drives of 64 GB and '
-                        'more come formatted exFAT, which LOOM-8 SD can\'t read: format them FAT32 first.</li>\n'
+                        'more come formatted exFAT, which Monster Machine SD can\'t read: format them FAT32 first.</li>\n'
                         '    <li>With the m-card, put the card in the m-card before you install. At the end, the '
-                        'installer copies LOOM-8\'s sounds to it through the FM-1.</li>\n'
+                        'installer copies Monster Machine\'s sounds to it through the FM-1.</li>\n'
                         '    <li>With a USB drive (a USB stick, or a microSD card in a card reader), install with no '
                         'm-card in the FM-1 and plug the drive into this computer. At the end, the installer copies '
-                        'LOOM-8\'s sounds to it. Then plug it into the FM-1 through a powered OTG cable.</li>\n'
-                        '  </ul>\n  <p>LOOM-8 SD plays samples from the card\'s <code>/samples</code> folder and keeps '
+                        'Monster Machine\'s sounds to it. Then plug it into the FM-1 through a powered OTG cable.</li>\n'
+                        '  </ul>\n  <p>Monster Machine SD plays samples from the card\'s <code>/samples</code> folder and keeps '
                         'the projects you are not using on the card.</p>\n  ' + warn, 1)
     (out / "install" / "card").mkdir(parents=True)
     app_js = "(() => {\n" + card_js("install_card.js") + "\nreturn { before, after };\n})()"
@@ -412,11 +412,11 @@ def main(pkg, version, out, card=None):
     pkg, out = Path(pkg), Path(out)
     raw = pkg.read_bytes()
     product = product_of(raw)
-    if not re.fullmatch(r"FM-1_10\d{6}", product):
+    if not re.fullmatch(r"FM-1_42\d{6}", product):
         raise SystemExit(f"{pkg}: identity {product!r}: make a release build (./build.sh --release X.Y)")
     if b"FELUCCA-LOADER-1" not in raw:
         raise SystemExit(f"{pkg}: no update loader in it")
-    name = f"loom-{re.sub(r'[^A-Za-z0-9.-]', '-', version)}.fwsc"
+    name = f"monstermachine-{re.sub(r'[^A-Za-z0-9.-]', '-', version)}.fwsc"
     if out.exists():
         shutil.rmtree(out)
     for d in ("install", "firmware", "backup"):
@@ -455,7 +455,7 @@ def main(pkg, version, out, card=None):
     credits = conf.get("credits", "").replace("Built on fm1-base and felucca-bsp, from Felucca by Leo Kuroshita (Hügelton "
                                               "Instruments). ", "")        # (the page says that part itself)
     for key, val in (("RES", conf["resources_what"]), ("RES_JA", conf["resources_what_ja"]),   # (fm1.toml)
-                     ("NAME", "LOOM-8"), ("REPO", REPO), ("REPO_SHORT", REPO.replace("https://", "")),
+                     ("NAME", "Monster Machine"), ("REPO", REPO), ("REPO_SHORT", REPO.replace("https://", "")),
                      ("LICENSE", conf.get("licence", "MPL-2.0")), ("CREDITS", " " + credits if credits else "")):
         page = page.replace("{{" + key + "}}", val)
     # what's new: this version's notes under the installer, a line at its top; every version's on changes/
@@ -471,7 +471,7 @@ def main(pkg, version, out, card=None):
     if page.count(warn) != 1:
         raise SystemExit(f"base/web/installer.html must contain {warn} once")
     page = page.replace("</style>", "  .note { border-left: 4px solid var(--accent); padding: 4px 0 4px 12px; }\n" + NOTES_CSS + "</style>", 1)
-    # the installer's own steps for LOOM-8 (base/web/installer.html APP): the factory set into the sample bank
+    # the installer's own steps for Monster Machine (base/web/installer.html APP): the factory set into the sample bank
     app_js = ("(() => {\n" + strip_module((SRC / "app" / "web" / "samples" / "loom_samples.js").read_text(encoding="utf-8"))
               + "\n" + (SRC / "app" / "web" / "install_app.js").read_text(encoding="utf-8") + "\nreturn { before, after };\n})()")
     if page.count("/*APP*/") != 1:
@@ -482,7 +482,7 @@ def main(pkg, version, out, card=None):
         card_install(card, version, out, page, lib, boot, boot_name)
         f = out / "install" / "index.html"
         f.write_text(f.read_text(encoding="utf-8").replace(warn, '<p class="note">Have the <a href="' + MCARD + '">m-card</a> mod in your FM-1, '
-                     'or a USB drive and a powered OTG cable? Install <a href="card/">LOOM-8 SD</a> instead: samples '
+                     'or a USB drive and a powered OTG cable? Install <a href="card/">Monster Machine SD</a> instead: samples '
                      'from a card or drive, and room for bigger projects. Otherwise, stay with this build.</p>'
                      '\n  ' + warn, 1), encoding="utf-8")
     # the backup page's own section: the sample bank (app/web/backup/extras.js on the samples page's code)
@@ -520,7 +520,7 @@ def main(pkg, version, out, card=None):
     # the break pack (out of the firmware since 0.7): the samples page's "Add the breaks" fetches these
     import gen_samples
     import sampleio
-    # LOOM-8's own sounds (out of the firmware since 0.8): the installer and the samples page add them to the bank
+    # Monster Machine's own sounds (out of the firmware since 0.8): the installer and the samples page add them to the bank
     (out / "samples" / "factory.bin").write_bytes(sampleio.user_bank(gen_samples.factory_set()))
     (out / "samples" / "breaks").mkdir()
     for brk, f, _, _ in gen_samples.RECORDINGS:
@@ -529,7 +529,7 @@ def main(pkg, version, out, card=None):
     threads = "".join(f'<span style="background:{c}"></span>' for c in TRACKS)
     landing = LANDING
     if card:                                      # (the card build: its installer beside the other)
-        landing = landing.replace('''  <a href="samples/">''', '''  <a href="install/card/"><strong>Install LOOM-8 SD</strong><span>Needs a FAT32 card of 32 GB or less: a microSD card in the m-card mod, or a USB drive. Samples play from the card, and your projects can be bigger.</span></a>
+        landing = landing.replace('''  <a href="samples/">''', '''  <a href="install/card/"><strong>Install Monster Machine SD</strong><span>Needs a FAT32 card of 32 GB or less: a microSD card in the m-card mod, or a USB drive. Samples play from the card, and your projects can be bigger.</span></a>
   <a href="samples/">''', 1)
     (out / "index.html").write_text(landing.replace("__VERSION__", html.escape(version)).replace("__PKG__", name)
                                     .replace("__REPO__", REPO).replace("__THREADS__", threads), encoding="utf-8")
@@ -552,7 +552,7 @@ def main(pkg, version, out, card=None):
         raise SystemExit("app/web/export/index.html must contain /*LIB*/ once")
     (out / "export" / "index.html").write_text(epage.replace("/*LIB*/", export_lib(tools["backup/index.html"])),
                                                encoding="utf-8")
-    if card:                                      # LOOM-8 SD's export: its own wasm, the card in memory (render.js boot)
+    if card:                                      # Monster Machine SD's export: its own wasm, the card in memory (render.js boot)
         cw = SRC / "build" / "card-emu" / "app.wasm"
         if not cw.exists():
             raise SystemExit(f"no {cw}: tools/publish_pages.sh builds it (LOOM_CARD=1 base/tools/build.py app --web)")

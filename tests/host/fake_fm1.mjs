@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-// A simulated FM-1 running LOOM-8, for the web pages' tests: the sample bank's commands as app/samples.c answers them
+// A simulated FM-1 running Monster Machine, for the web pages' tests: the sample bank's commands as app/samples.c answers them
 // (INFO 15, READ 17, BEGIN 11, WRITE 12, HDR 16, END 13, ERASE 14), on the backup page's link (send, read(ms), drain,
 // lost); answers can be lost (drop) or late (late), and a command can be refused (rc). L: app/web/samples/loom_samples.js's
 // functions (BANK_HDR, BANK_SIZE, parseHeader, pack7, unpack7, crc32). tests/host/backup_web.mjs and export_web.mjs.

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 // From the standard build to the card build (docs/card/PLAN.md, step 4): a sample bank's user samples (a backup's
-// LSMP section, or the bank read from a standard LOOM-8 before an install) as WAV files on the card, in user slot order,
+// LSMP section, or the bank read from a standard Monster Machine before an install) as WAV files on the card, in user slot order,
 // and the card build's tables made so number j is user slot j's file: projects made in the standard build play the
 // same samples. Written over fm1-base's card files (web/fm1files.js CardFiles). tools/make_pages.py inlines it after
 // app/web/samples/loom_samples.js and base/web/fm1files.js.
@@ -9,7 +9,7 @@
 
 const CARD_DIR = "/FM1/FM-1_16";                  // (fm1-base cards CS_DIR: /FM1/ + the card build's id_prefix)
 const BANK_DIR = "/samples/LOOM-8 bank";
-const TAB_REC = 256, TAB_PATH = 240, TAB_N = 32;   // (fm1-base lib/cards clib.c: a table's records; LOOM-8's 32 numbers)
+const TAB_REC = 256, TAB_PATH = 240, TAB_N = 32;   // (fm1-base lib/cards clib.c: a table's records; Monster Machine's 32 numbers)
 const TABLES = ["CUR", "PROJ1", "PROJ2", "PROJ3"];
 
 // int16 mono samples as a WAV file: root and loop [ls, le) in a smpl chunk

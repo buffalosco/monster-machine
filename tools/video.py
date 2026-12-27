@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """A video of LOOM-8 from the host simulator: a storyboard (the scenario language plus captions, title cards
 and theme changes, tools/video/*.story) expanded into a plain scenario with a screen dump every 1/FPS s of
-simulated time, run on app/build/host/loom_host (the audio into a WAV), then each frame drawn (the screen 3x,
+simulated time, run on app/build/host/monstermachine_host (the audio into a WAV), then each frame drawn (the screen 3x,
 the FM-1's panel with the buttons and keys held and the knobs turned, a caption) and muxed with ffmpeg.
 (Adapted from fm1-polly's tools/polly_video.py, same panel, LOOM-8's own layout and theme-matched chrome.)
 
@@ -44,7 +44,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-HOST = os.path.join(ROOT, "app", "build", "host", "loom_host")
+HOST = os.path.join(ROOT, "app", "build", "host", "monstermachine_host")
 FFMPEG = shutil.which("ffmpeg") or "/opt/homebrew/bin/ffmpeg"
 
 

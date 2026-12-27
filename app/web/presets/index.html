@@ -1,16 +1,16 @@
 <!doctype html>
 <!-- SPDX-License-Identifier: MPL-2.0
-     LOOM-8's presets page: a preset pack (a .syx of USER_PUT messages, tools/loom_presets.py; any number of presets) as a
+     Monster Machine's presets page: a preset pack (a .syx of USER_PUT messages, tools/loom_presets.py; any number of presets) as a
      library beside the FM-1's user presets, U1 .. U64 (Chrome or Edge, Web MIDI). Connect reads the slots' names
      (USER_NAMES, 30). Presets are dragged from the library onto a slot (a selection of several fills the slots from
      there on), or selected and placed with a click or Enter on a slot; each slot placed shows what it replaces, until
-     Send writes them (USER_PUT, 29: LOOM-8 saves each and says it). fm1-base's web/fm1ports.js,
+     Send writes them (USER_PUT, 29: Monster Machine saves each and says it). fm1-base's web/fm1ports.js,
      app/web/samples/loom_samples.js (its Link and seekLink) and presets.js are inlined at LIB by tools/make_pages.py. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Presets · LOOM-8</title>
+<title>Presets · Monster Machine</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
@@ -81,10 +81,10 @@
 </head>
 <body>
 <main>
-  <a class="home" href="../">LOOM-8</a>
+  <a class="home" href="../">Monster Machine</a>
   <h1>Presets</h1>
-  <p>LOOM-8 holds 64 user presets (U1 to U64, after its own sounds on PRESETS) and 8 user kits (K1 to K8). Open a
-    <b>preset pack</b> (<code>.syx</code>), a LOOM-8 <b>backup</b> (<code>.loom8</code>), or a <b>Roland Juno-106</b> or
+  <p>Monster Machine holds 64 user presets (U1 to U64, after its own sounds on PRESETS) and 8 user kits (K1 to K8). Open a
+    <b>preset pack</b> (<code>.syx</code>), a Monster Machine <b>backup</b> (<code>.loom8</code>), or a <b>Roland Juno-106</b> or
     <b>Sequential Prophet-5</b> bank you own (<code>.syx</code>: its patches become knit sounds, here in the page) as a
     library, put the presets and kits you want into the FM-1's slots, and send them. Or save what the FM-1 holds as a
     pack to share. The FM-1 connects by USB; use Chrome or Edge.</p>
@@ -115,11 +115,11 @@
   </div>
 
   <h2>Where packs come from</h2>
-  <p class="small">A pack holds LOOM-8's own presets and kits, any engine: saved from an FM-1 here, from a backup, or
-    made on a computer with <a href="https://github.com/charlesvestal/fm1-loom">LOOM-8's source</a>
+  <p class="small">A pack holds Monster Machine's own presets and kits, any engine: saved from an FM-1 here, from a backup, or
+    made on a computer with <a href="https://github.com/charlesvestal/fm1-loom">Monster Machine's source</a>
     (<code>tools/loom_presets.py</code>). A Juno-106 or Prophet-5 bank is turned into knit sounds here as the source's
     <code>tools/juno_import.py</code> and <code>tools/prophet_import.py</code> do (the same sounds), each set to the
-    level of LOOM-8's own pads; what knit can't do is listed beside it. A pack made by one version of LOOM-8 loads in
+    level of Monster Machine's own pads; what knit can't do is listed beside it. A pack made by one version of Monster Machine loads in
     later ones. Sending replaces the slots it goes to; the others stay as they are.</p>
 </main>
 <script type="module">
@@ -299,7 +299,7 @@ $("connect").onclick = () => run(async () => {
   link = res.link;
   say("Reading the presets…");
   try { await readSlots(); }
-  catch (_) { throw new Error("This LOOM-8 doesn't know preset packs yet. Update it on the install page, then connect again."); }
+  catch (_) { throw new Error("This Monster Machine doesn't know preset packs yet. Update it on the install page, then connect again."); }
   done.clear(); editing = null;
   $("connect").textContent = "Read again";
   say(`Connected: ${names.filter(Boolean).length} of ${NUSER} user presets and ${knames.filter(Boolean).length} of ` +
@@ -323,7 +323,7 @@ $("file").onchange = async (ev) => {
       say(`${f.name} is a Prophet-5 bank in the older (1.4) layout: save it from the Prophet as a Rev 4 bank.`, true);
       return;
     } else {
-      say(`${f.name} holds no LOOM-8 presets or kits, and no Juno-106 or Prophet-5 patches.`, true);
+      say(`${f.name} holds no Monster Machine presets or kits, and no Juno-106 or Prophet-5 patches.`, true);
       return;
     }
   }
@@ -332,12 +332,12 @@ $("file").onchange = async (ev) => {
   render();
 };
 // a Juno-106 or Prophet-5 bank's patches as knit presets (convert.js: the tools' converters), each set to the level
-// of LOOM-8's pads in the emulator (the site's ../emu/app.wasm)
+// of Monster Machine's pads in the emulator (the site's ../emu/app.wasm)
 async function convertBank(juno, prophet) {
   if (!emu) {
-    say("Loading LOOM-8's emulator, to set each sound's level…");
+    say("Loading Monster Machine's emulator, to set each sound's level…");
     const r = await fetch("../emu/app.wasm");
-    if (!r.ok) throw new Error("Couldn't load LOOM-8's emulator (../emu/app.wasm). Check the connection and try again.");
+    if (!r.ok) throw new Error("Couldn't load Monster Machine's emulator (../emu/app.wasm). Check the connection and try again.");
     emu = await bootEmu(await r.arrayBuffer());
   }
   const src = juno.size ? [...juno].map(([k, p]) => [`J106 ${junoLabel(k)}`, convertJuno(p)])

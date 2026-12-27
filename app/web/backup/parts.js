@@ -3,7 +3,7 @@
 // one saved by itself. Its file is a .loom8 like any other, the other projects, the presets and the kits marked as left
 // out (PB.only), with two sections of its own:
 //   LPRJ  JSON: { from: the project it was (from 1), samples: [names] } - standard: samples: [[user slot, name]]
-//   LTAB  LOOM-8 SD: which of the card's files its samples and instruments are (the card's TAB/PROJn and INST/PROJn: u32
+//   LTAB  Monster Machine SD: which of the card's files its samples and instruments are (the card's TAB/PROJn and INST/PROJn: u32
 //         the first's length, the first, the second), as the firmware keeps them for each slot
 // The samples stay out of it: the page says which ones the project needs, and which of them the FM-1 has.
 // tools/make_pages.py inlines it into both builds' EXTRAS; tests/host/backup_parts.mjs tests it on the simulator's files.

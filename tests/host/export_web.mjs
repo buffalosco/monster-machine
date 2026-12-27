@@ -46,7 +46,7 @@ const rms = (s, from, n) => { let a = 0; for (let i = from; i < from + n; i++) a
 const first = (s) => { let i = 0; while (i < s.length && Math.abs(s[i]) < 1e-3) i++; return i & ~1; };   // (a frame's left)
 
 // bad files
-for (const [what, bytes, msg] of [["not a backup", new Uint8Array(64), "That file is not a LOOM-8 backup."],
+for (const [what, bytes, msg] of [["not a backup", new Uint8Array(64), "That file is not a Monster Machine backup."],
                                   ["cut short", file.subarray(0, 40), "This backup is damaged."]]) {
   try { await exportSetup(wasm, bytes); check(what, false, "accepted"); }
   catch (e) { check(what, e.message === msg, e.message); }
@@ -239,14 +239,14 @@ const lib = execFileSync(PY, ["-c", "import sys; sys.path.insert(0, 'tools'); im
 const USB = new Function(`${lib}\nreturn USB;`)();
 const L = new Function(strip(fs.readFileSync("app/web/samples/loom_samples.js", "utf8")) +
   "\nreturn { BANK_HDR, BANK_SIZE, parseHeader, pack7, unpack7, crc32 };")();
-// a simulated FM-1 on Web MIDI: the screen reader's HELLO answered with fw, LOOM-8's PING (25), the backup (BU_REQ:
+// a simulated FM-1 on Web MIDI: the screen reader's HELLO answered with fw, Monster Machine's PING (25), the backup (BU_REQ:
 // image in frames of 512 bytes, then BU_END with flags; no answer when backup is false), the bank's commands
 // (tests/host/fake_fm1.mjs, as the backup page's test has them; INFO's version info), the update loader's identity
-// query (id: the standard build's FM-1_10..., LOOM-8 SD's FM-1_16...)
-function fm1(fw, { image = file, flags = 0, backup = true, info = 2, id = "FM-1_10003800" } = {}) {
+// query (id: the standard build's FM-1_42..., Monster Machine SD's FM-1_16...)
+function fm1(fw, { image = file, flags = 0, backup = true, info = 2, id = "FM-1_42003800" } = {}) {
   const dev = new FakeFM1(L, bank), sent = [];
   const ears = new Set();
-  const input = { name: "LOOM-8 FM-1", state: "connected", onmidimessage: null, open: async () => {},
+  const input = { name: "Monster Machine FM-1", state: "connected", onmidimessage: null, open: async () => {},
     addEventListener: (t, f) => ears.add(f), removeEventListener: (t, f) => ears.delete(f) };
   const reply = (d) => setTimeout(() => {
     const data = Uint8Array.from(d);
@@ -254,16 +254,16 @@ function fm1(fw, { image = file, flags = 0, backup = true, info = 2, id = "FM-1_
     if (input.onmidimessage) input.onmidimessage({ data });
   }, 0);
   const le32 = (v) => [v & 0xFF, (v >>> 8) & 0xFF, (v >>> 16) & 0xFF, (v >>> 24) & 0xFF];
-  const output = { name: "LOOM-8 FM-1", state: "connected", open: async () => {}, send: (d) => {
+  const output = { name: "Monster Machine FM-1", state: "connected", open: async () => {}, send: (d) => {
     d = Array.from(d);
     if (d[1] === 0x7D && d[2] === 0x53 && d[3] === 0x52) {             // the screen reader's HELLO
       sent.push("hello");
       if (d[4] === 1) reply([0xF0, 0x7D, 0x53, 0x52, 1, 1, ...[...`${fw}\0https://x/words/1.json`].map((c) => c.charCodeAt(0)), 0xF7]);
       return;
     }
-    if (d[1] === 0x7D && d[2] === 0x46 && d[3] === 0x4C) {             // LOOM-8's own
+    if (d[1] === 0x7D && d[2] === 0x46 && d[3] === 0x4C) {             // Monster Machine's own
       sent.push(d[4]);
-      if (!/^LOOM-8/.test(fw)) return;
+      if (!/^Monster Machine/.test(fw)) return;
       if (d[4] === 25) return reply([0xF0, 0x7D, 0x46, 0x4C, 25, 0, 0xF7]);
       if (d[4] === 15 && info !== 2) return reply([0xF0, 0x7D, 0x46, 0x4C, 15, info, 0, 0, 0, 0, 0, 0, 0, 0xF7]);
       const r = dev.answer(d[4], d.slice(5, -1));
@@ -277,16 +277,16 @@ function fm1(fw, { image = file, flags = 0, backup = true, info = 2, id = "FM-1_
     }
     const f = USB.PB.parseFrame(d);
     sent.push(f ? `frame ${f.cmd}` : "other");
-    if (f && f.cmd === 0x70 && /^FM-1_16/.test(id)) return reply(USB.PB.frame(0x70, [0, 0xFF, 0xFF]));   // (LOOM-8 SD's
+    if (f && f.cmd === 0x70 && /^FM-1_16/.test(id)) return reply(USB.PB.frame(0x70, [0, 0xFF, 0xFF]));   // (Monster Machine SD's
                                                     // card: its folder listed, empty: fm1-base files.c 0x70)
-    if (!f || f.cmd !== USB.PB.BU_REQ || !backup || !/^LOOM-8/.test(fw)) return;
+    if (!f || f.cmd !== USB.PB.BU_REQ || !backup || !/^Monster Machine/.test(fw)) return;
     for (let o = 0; o < image.length; o += 512) reply(USB.PB.frame(USB.PB.BU_REQ, [...le32(o), ...image.subarray(o, o + 512)]));
     reply(USB.PB.frame(USB.PB.BU_END, [...le32(image.length), ...le32(USB.PB.crc32(image)), 0, flags]));
   } };
   return { midi: { inputs: new Map([[0, input]]), outputs: new Map([[0, output]]) }, sent };
 }
 {
-  const { midi, sent } = fm1("LOOM-8 0.18");
+  const { midi, sent } = fm1("Monster Machine 0.18");
   const said = []; let part = 0;
   const got = await USB.readFM1(midi, { status: (t) => said.push(t), progress: (f) => { if (f != null) part = f; } });
   check("read from the FM-1: the backup and its samples, as the backup page saves them", got.file.length === joined.length &&
@@ -302,28 +302,28 @@ function fm1(fw, { image = file, flags = 0, backup = true, info = 2, id = "FM-1_
   check("   ... and its samples", n === want, `${n} of ${want}`);
   const w2 = await exportRender({ slot: 0, scene: 0, loops: 1 }, () => {});
   check("   ... and renders a scene", String.fromCharCode(...w2.subarray(0, 4)) === "RIFF" && w2.length > 44 + 4 * 44100, `${w2.length} B`);
-  const p = await USB.readFM1(fm1("LOOM-8 0.18", { flags: 1 }).midi);
-  check("   taken while playing: its flag (the page says to stop LOOM-8 for unsaved changes)", p.flags === 1, p.flags);
+  const p = await USB.readFM1(fm1("Monster Machine 0.18", { flags: 1 }).midi);
+  check("   taken while playing: its flag (the page says to stop Monster Machine for unsaved changes)", p.flags === 1, p.flags);
 }
 {
-  // LOOM-8 SD (FM-1_16...): its samples are files on the card, so none read; its mark (LSD1) in the file instead
-  const { midi, sent } = fm1("LOOM-8 0.38", { id: "FM-1_16003800" });
+  // Monster Machine SD (FM-1_16...): its samples are files on the card, so none read; its mark (LSD1) in the file instead
+  const { midi, sent } = fm1("Monster Machine 0.38", { id: "FM-1_16003800" });
   const got = await USB.readFM1(midi);
   const sp = USB.PB.split(got.file);
-  check("read from LOOM-8 SD: the backup and its mark, no samples asked for",
+  check("read from Monster Machine SD: the backup and its mark, no samples asked for",
         sp.image.length === file.length && sp.sections.map((s) => s.tag).join() === "LSD1" &&
         !sent.includes(15) && !sent.includes(17), `${sp.sections.map((s) => s.tag).join()} | ${[...new Set(sent)].join(" ")}`);
-  check("   ... and LOOM-8 SD's card: its folder listed, the MIDI ports kept for a project's samples",
+  check("   ... and Monster Machine SD's card: its folder listed, the MIDI ports kept for a project's samples",
         got.sd && Array.isArray(got.sd.folder) && got.sd.folder.length === 0 && !!got.sd.input && sent.includes("frame 112"),
         got.sd ? `${got.sd.folder.length} files` : "none");
-  check("   ... the standard build has no card", (await USB.readFM1(fm1("LOOM-8 0.38").midi)).sd === null, "");
+  check("   ... the standard build has no card", (await USB.readFM1(fm1("Monster Machine 0.38").midi)).sd === null, "");
   slots = await exportSetup(wasm, got.file);
   check("   ... set up: the fixture's slots", slots[0] && slots[0].tempo === 1200, JSON.stringify(slots));
 }
 for (const [what, fw, opts, re] of [
-  ["another firmware", "X0X 1.2", {}, /^The FM-1 is running X0X 1\.2, not LOOM-8\. Install LOOM-8 on the install page/],
-  ["a LOOM-8 without backup", "LOOM-8 0.4", { backup: false }, /^LOOM-8 didn't answer\. If it's an older LOOM-8 without backup, update it on the Install page\./],
-  ["a LOOM-8 too old for its samples", "LOOM-8 0.4", { info: 1 }, /^This LOOM-8 is too old to back up its samples\. Update it/],
+  ["another firmware", "X0X 1.2", {}, /^The FM-1 is running X0X 1\.2, not Monster Machine\. Install Monster Machine on the install page/],
+  ["a Monster Machine without backup", "Monster Machine 0.4", { backup: false }, /^Monster Machine didn't answer\. If it's an older Monster Machine without backup, update it on the Install page\./],
+  ["a Monster Machine too old for its samples", "Monster Machine 0.4", { info: 1 }, /^This Monster Machine is too old to back up its samples\. Update it/],
 ]) {
   let m = "(read)";
   try { await USB.readFM1(fm1(fw, opts).midi); } catch (e) { m = e.message; }
@@ -332,9 +332,9 @@ for (const [what, fw, opts, re] of [
 {
   let m = "(read)";
   try { await USB.readFM1({ inputs: new Map(), outputs: new Map() }); } catch (e) { m = e.message; }
-  check("read from the FM-1: none connected", /^No FM-1 running LOOM-8 found\. Connect it by USB/.test(m), m);
+  check("read from the FM-1: none connected", /^No FM-1 running Monster Machine found\. Connect it by USB/.test(m), m);
 }
-// LOOM-8 SD's card (app/web/export/sdcard.js, with app/web/card_samples/sfz.js as make_pages.py inlines them): a
+// Monster Machine SD's card (app/web/export/sdcard.js, with app/web/card_samples/sfz.js as make_pages.py inlines them): a
 // project's table (TAB/PROJn: records of 256 bytes, the path, then hash, size, date) and instruments (INST/PROJn:
 // records of 232, a .sfz's path); the files read once, a region's sample gone from the card left out
 {
@@ -363,7 +363,7 @@ for (const [what, fw, opts, re] of [
     },
   };
   const folder = await SD.cardFolder(card);
-  check("LOOM-8 SD: its folder read without its packed copies", folder.length === 3 && !folder.some((f) => f.path.includes("/PACK/")),
+  check("Monster Machine SD: its folder read without its packed copies", folder.length === 3 && !folder.some((f) => f.path.includes("/PACK/")),
         folder.map((f) => f.path).join(" "));
   const need = SD.projectNeeds(folder, 1);
   check("   ... a project's samples (their sizes from its table) and instruments",
@@ -380,19 +380,19 @@ for (const [what, fw, opts, re] of [
   check("   ... and not read again for the next export", reads.length === 0, reads.join(" "));
   check("   ... a project with nothing on the card: nothing read", (await SD.projectCard(card, folder, 5, have)).length === 0, "");
 }
-// LOOM-8 SD's wasm (build/card-emu/app.wasm, tools/publish_pages.sh builds it; skipped without it): the card in
+// Monster Machine SD's wasm (build/card-emu/app.wasm, tools/publish_pages.sh builds it; skipped without it): the card in
 // memory made and filled before the app starts (base web_card_new, web_card_put), the backup restored on it, a
 // project's scene played
 if (fs.existsSync("build/card-emu/app.wasm")) {
   const cw = new Uint8Array(fs.readFileSync("build/card-emu/app.wasm"));
   const card = [{ path: "/FM1/FM-1_16/LIST", data: new Uint8Array(0) }, { path: "/samples/a folder/x.bin", data: new Uint8Array(70000).fill(3) }];
   const sl = await exportSetup(cw, file, card);
-  check("LOOM-8 SD's wasm: its card in memory, the backup restored, 16 slots", sl.length === 16 && sl[0] && sl[0].tempo === 1200,
+  check("Monster Machine SD's wasm: its card in memory, the backup restored, 16 slots", sl.length === 16 && sl[0] && sl[0].tempo === 1200,
         JSON.stringify(sl.slice(0, 3)));
   const w3 = await exportRender({ slot: 0, scene: 0, loops: 1 }, () => {});
   check("   ... and a scene played", String.fromCharCode(...w3.subarray(0, 4)) === "RIFF" && w3.length > 44 + 4 * 44100, `${w3.length} B`);
 } else
-  console.log("  skip LOOM-8 SD's wasm (no build/card-emu/app.wasm: tools/publish_pages.sh builds it)");
+  console.log("  skip Monster Machine SD's wasm (no build/card-emu/app.wasm: tools/publish_pages.sh builds it)");
 // the page's scripts, LIB filled in as make_pages.py fills it, node --check'ed (the module one as a module)
 {
   const page = fs.readFileSync("app/web/export/index.html", "utf8").replace("/*LIB*/", () => lib);

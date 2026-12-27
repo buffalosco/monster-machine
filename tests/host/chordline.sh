@@ -4,7 +4,7 @@
 #   sh tests/host/chordline.sh
 set -eu
 cd "$(dirname "$0")/../.."
-HOST="${HOST:-app/build/host/loom_host}"
+HOST="${HOST:-app/build/host/monstermachine_host}"
 [ -x "$HOST" ] || { echo "chordline: build the simulator first (./build.sh --host)"; exit 1; }
 OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT

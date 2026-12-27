@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: MPL-2.0
-# Build LOOM-8 with fm1-base (base/, a git submodule) (see BUILDING.md).
-#   ./build.sh [--card] [--dev] [--release X.Y] [--host | --web]   (--card: the card build, docs/card/STREAMING.md)   (--web: fm1-base's emulator page, app/web/emu/ its LOOM-8 bits)
+# Build Monster Machine with fm1-base (base/, a git submodule) (see BUILDING.md).
+#   ./build.sh [--card] [--dev] [--release X.Y] [--host | --web]   (--card: the card build, docs/card/STREAMING.md)   (--web: fm1-base's emulator page, app/web/emu/ its Monster Machine bits)
 #   --dev: a development build, no Bluetooth and the screen mirrored over USB (its RAM: Bluetooth's), NAME-usb.fwsc
 #   JIELI_TOOLCHAIN  JieLi Linux toolchain (default: ~/.jieli/toolchain)
 #   AC79_SDK         JieLi AC79 SDK checkout (default: ~/fw-AC79_AIoT_SDK)
@@ -33,7 +33,7 @@ case " $* " in                              # --dev: no Bluetooth, the screen mi
         args=; for x in "$@"; do [ "$x" = --dev ] && x=--no-ble; args="$args $x"; done
         set -- $args;;
 esac
-case " $* " in                              # --card: the card build (tools/card_conf.py: loom-card.fwsc, the SD card)
+case " $* " in                              # --card: the card build (tools/card_conf.py: monstermachine-card.fwsc, the SD card)
     *" --card "*)
         LOOM_CARD=1; export LOOM_CARD
         args=; for x in "$@"; do [ "$x" = --card ] || args="$args $x"; done
@@ -43,11 +43,14 @@ case " $* " in                              # --card: the card build (tools/card
         cp firmware.json build-card-firmware.json.keep
         rc=0; "$PY" base/tools/build.py app "$@" || rc=$?
         mv build-card-firmware.json.keep firmware.json
+        if [ "$rc" -eq 0 ]; then cp README.md app/build/README.md; fi
         exit $rc;;
 esac
 case " $* " in
-    *" --web "*)                            # the emulator: fm1-base's page with LOOM-8's bits (tools/emu_page.py)
+    *" --web "*)                            # the emulator: fm1-base's page with Monster Machine's bits (tools/emu_page.py)
         "$PY" base/tools/build.py app "$@"
+        cp README.md app/build/README.md
         exec "$PY" tools/emu_page.py;;
 esac
-exec "$PY" base/tools/build.py app "$@"
+"$PY" base/tools/build.py app "$@"
+cp README.md app/build/README.md

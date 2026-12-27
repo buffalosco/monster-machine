@@ -526,7 +526,7 @@ def table(results, overhead):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--devtest", required=True, help="the auto-restore development package (loom-devtest.fwsc)")
+    ap.add_argument("--devtest", required=True, help="the auto-restore development package (monstermachine-devtest.fwsc)")
     ap.add_argument("--normal", help="the normal package, flashed at the end and after a crash")
     ap.add_argument("--groups", default="A,B")
     ap.add_argument("--no-flash", action="store_true", help="the devtest build is on the FM-1 already")

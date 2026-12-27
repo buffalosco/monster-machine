@@ -2,7 +2,7 @@
 // One project of a backup (app/web/backup/parts.js, card_parts.js, fm1-base's PB.only), on the simulator's own files:
 //   1. three projects told apart, the user samples one plays; 2. project 1 alone restored as project 3 by the firmware:
 //   projects 1 and 2 and the presets as they were; 3. a one-project file: its sections, its samples against the FM-1's;
-//   4. an older file (its presets' parts missing): a restore leaves the presets; 5. LOOM-8 SD: the slot's table moves along
+//   4. an older file (its presets' parts missing): a restore leaves the presets; 5. Monster Machine SD: the slot's table moves along
 //   node tests/host/backup_parts.mjs HOST THREE.bkp BANK.bin [PYTHON]
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
@@ -21,7 +21,7 @@ const proto = /\/\/ --- backup protocol: begin[^\n]*\n([\s\S]*?)\/\/ --- backup 
 const PB = new Function(`"use strict";\n${proto}\nreturn PB;`)();
 const js = execFileSync(PY, ["-c", "import sys; sys.path.insert(0, 'tools'); import make_pages; sys.stdout.write(make_pages.both_extras())"],
   { encoding: "utf8", maxBuffer: 1 << 26 });
-const EXTRAS = new Function(`${js}\nreturn EXTRAS;`)(), P = EXTRAS.pick("FM-1_10004300").parts, SD = EXTRAS.pick("FM-1_16004300").parts;
+const EXTRAS = new Function(`${js}\nreturn EXTRAS;`)(), P = EXTRAS.pick("FM-1_42004300").parts, SD = EXTRAS.pick("FM-1_16004300").parts;
 const L = new Function(strip(readFileSync("app/web/samples/loom_samples.js", "utf8")) + "\nreturn { BANK_HDR, BANK_SIZE, BANK_MAGIC, REGIONS, userBank, pack7, unpack7, crc32, parseHeader, keptOf };")();
 const dir = mkdtempSync(join(tmpdir(), "loom-part-"));
 
@@ -67,7 +67,7 @@ check("   from a whole backup, its bank's names used", (await P.restored(new Fak
   check("4. an older file's project: the user presets left as they are, not erased", q.objs.length === 24 && q.objs[22].left && q.objs[23].left &&
         same(q.objs[1].data, objs[8].data));
 }
-// 5. LOOM-8 SD: the slot's table and instruments with it, put at the slot it goes to (a card in memory)
+// 5. Monster Machine SD: the slot's table and instruments with it, put at the slot it goes to (a card in memory)
 {
   const src = readFileSync("app/web/backup/parts.js", "utf8") + "\n" + readFileSync("app/web/backup/card_parts.js", "utf8");
   const card = new Map();
@@ -81,11 +81,11 @@ check("   from a whole backup, its bank's names used", (await P.restored(new Fak
   card.set("/FM1/FM-1_16/TAB/PROJ3", rec(256, ["/samples/other.wav"]));
   card.set("/samples/a.wav", new Uint8Array(1)); card.set("/samples/keys/keys.sfz", new Uint8Array(1));
   const sv = await X.save({}, 0, k0), said = await X.restored({}, 2, k0, sv.sections);
-  check(`5. LOOM-8 SD: ${sv.note}`, /a\.wav, gone\.wav and keys\.sfz/.test(sv.note));
+  check(`5. Monster Machine SD: ${sv.note}`, /a\.wav, gone\.wav and keys\.sfz/.test(sv.note));
   check("   ... its tables at slot 3, slot 1's kept", same(card.get("/FM1/FM-1_16/TAB/PROJ3"), tab) && same(card.get("/FM1/FM-1_16/INST/PROJ3"), inst) &&
         same(card.get("/FM1/FM-1_16/TAB/PROJ1"), tab));
   check(`   ... ${said}`, /off and on/.test(said) && /gone\.wav/.test(said) && !/a\.wav/.test(said));
-  check("   the page gives LOOM-8 SD its own", SD !== P && SD.save !== P.save && SD.n === 3);
+  check("   the page gives Monster Machine SD its own", SD !== P && SD.save !== P.save && SD.n === 3);
 }
 console.log(bad ? `backup parts test FAILED (${bad})` : "backup parts test passed");
 process.exit(bad ? 1 : 0);

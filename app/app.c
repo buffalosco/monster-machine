@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* LOOM-8 on fm1-base: the app's unity build (compiled into fm1-base's device/unity.c after the platform, and into its
- * simulator host/plat_host.c) and the glue between fm1-base's contract (app.h) and LOOM-8's parts: its drawing
+/* Monster Machine on fm1-base: the app's unity build (compiled into fm1-base's device/unity.c after the platform, and into its
+ * simulator host/plat_host.c) and the glue between fm1-base's contract (app.h) and Monster Machine's parts: its drawing
  * (gfx_loom.c), the engine (engine.c, cuts.c; the DSP and the sequencer in dsp/ and seq/, their own -O2 units), the project
  * (project.c), the pages (pages.c), the input (ui.c), the user sample bank over USB (samples.c), and on the FM-1 its
  * platform extras (plat_loom.c: the second core, the profiler's clock, the supplies). */
@@ -17,7 +17,7 @@
 #if LOOM_CARD
 extern cs_stream_t smp_cs[NCS];                       /* (dsp/synth.c: the voices' and the kits' streams) */
 extern volatile uint32_t cs_play_t, cs_play_n;        /* (dsp/synth.c: measuring) */
-#include "lcard.c"                                    /* the card build: fm1-base's card samples (lib/cards) as LOOM-8's */
+#include "lcard.c"                                    /* the card build: fm1-base's card samples (lib/cards) as Monster Machine's */
 #endif
 #include "samples.c"
 #ifdef PLAT_WEB
@@ -55,7 +55,7 @@ static int store_clear_of_bank(void)
     return 1;
 }
 
-/* the lights: LOOM-8's (the unlit buttons glowing, keys dim, PLAY green or red) on fm1-base's plat_lights */
+/* the lights: Monster Machine's (the unlit buttons glowing, keys dim, PLAY green or red) on fm1-base's plat_lights */
 void loom_lights(uint32_t buttons, uint32_t keys, int glow, uint32_t dim_keys, int red)
 {
     uint32_t play = 1u << B_PLAY, b = buttons, dim = glow ? ((1u << NB) - 1u) & ~buttons : 0u;
@@ -689,7 +689,7 @@ int card_streaming(void)
 }
 #endif
 #if FM1B_USB_HOST && !FM1B_USB_DRIVE
-/* the USB MIDI host (SETTINGS' USB PORT; again since 2026-12-23, off from 0.19 for the engines' flash): kept as LOOM-8
+/* the USB MIDI host (SETTINGS' USB PORT; again since 2026-12-23, off from 0.19 for the engines' flash): kept as Monster Machine
  * SD's is (drive_poll, above). The FM-1 starts as a computer's device all the same (the installer): the host starts once
  * no computer has been on the port for PORT_GRACE_MS */
 #define PORT_GRACE_MS 3000u
@@ -801,9 +801,9 @@ void app_splash(void)
     for (int32_t r0 = 0; r0 < 112; r0 += CV_ROWS) {   /* (taller than the canvas: in strips) */
         strip_begin(112, r0, t->bg);
 #if LOOM_CARD
-        const char *nm = "LOOM-8 SD";                /* (the card build's name: LOOM-8 SD) */
+        const char *nm = "Monster Machine SD";
 #else
-        const char *nm = "LOOM-8";
+        const char *nm = "Monster Machine";
 #endif
         int32_t w = text_w(&FONT_L, nm);
         cv_text((240 - w) / 2, 0, &FONT_L, nm, t->text);
@@ -842,7 +842,7 @@ void app_card_scanning(uint32_t files, int sorting)
 }
 #endif
 
-/* backup and restore over USB (fm1-base's backup.c): the slots and the presets as saved (LOOM-8 saves when asked:
+/* backup and restore over USB (fm1-base's backup.c): the slots and the presets as saved (Monster Machine saves when asked:
  * what is not saved stays so); no saving while a backup streams; a restore: everything from the flash again */
 int app_backup_playing(void) { return seq.playing != 0; }
 void app_backup_flush(void) {}
@@ -871,7 +871,7 @@ void app_backup_restored(void)
 }
 
 #ifdef PLAT_HOST
-#include "host.c"                                   /* the host simulator's part: LOOM-8's checks and commands */
+#include "host.c"                                   /* the host simulator's part: Monster Machine's checks and commands */
 #endif
 
 /* the platform's own code after this (fm1-base's main_fm1.c) draws with its own fonts again */
