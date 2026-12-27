@@ -1,21 +1,23 @@
-LOOM-8 CoralFlower + SP-404SX Edition
+# LOOM-8 CoralFlower + SP-404SX Edition (Spooky UI)
 
-A custom fork of charlesvestal/fm1-loom for the M-VAVE FM-1, combining LOOM-8's sound engines with CoralFlower's chord/sequencer workflow and SP-404SX-inspired performance features.
+A custom fork of charlesvestal/fm1-loom for the M-VAVE FM-1, blending LOOM-8's sound engines with CoralFlower's chord/sequencer workflow, SP-404SX-inspired performance features, and a custom spooky Scooby-Doo-inspired UI.
 
 What's New
 
-• CoralFlower Chord Mode & Toplock (Outputs):
+**• CoralFlower Chord Mode & Toplock** (Outputs):
 	• Toggle CORAL (off / on) per synth track on Play 2 (Knob 1) alongside Key (Knob 2), Scale (Knob 3, 27 scales), and Quantize (Knob 4: off, basic, full).
 	• Tap any black key (or multi-key combination) to latch chord types with toplock LED feedback, and play the white keys to trigger scale-quantized chords.
-• CoralFlower-Style Sequencer Workflow:
-	• Streamlines pattern sequencing and chord recording to match CoralFlower's intuitive chord-driven workflow.
-• SP-404SX-Inspired Performance & Sampling Features:
-	• Brings classic SP-404SX-style hands-on performance workflow and sample/effect handling to the FM-1.
+**• CoralFlower-Style Sequencer Workflow:**
+	• Adapts LOOM-8's sequencer flow to match CoralFlower's intuitive, chord-driven composition style.
+**• SP-404SX-Inspired Performance & Sampling Features:**
+	• Adds hands-on SP-404SX-style performance workflow and sample/effect features to the FM-1. **DJFX Looper** (GLO/FX I) and **Vinyl Sim** 5th page of FX menu
+**• Spooky UI & Custom Sprites:**
+	• Features custom on-screen pixel sprites and visual touches loosely inspired by classic Scooby-Doo mystery vibes.
 
 Quick Start
 
 1. Flash the .fwsc firmware file onto your FM-1.
-2. Select any synth track (non-drum) and open Edit and Use Select to Scroll to the Outputs page.
+2. Select any track hit Edit and scroll using the select knob to Outputs.
 3. Turn Knob 1 (CORAL) to on, and set your Key, Scale, and Quantize mode.
 4. Tap a black key to lock a chord type, then play or sequence with the white keys.
 
