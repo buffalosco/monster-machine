@@ -12,6 +12,8 @@
 #include "pages.c"
 #include "ui.c"
 #include "midicc.c"
+#include "coral_chord.h"
+#include "coral_chord.c"
 #if LOOM_CARD
 extern cs_stream_t smp_cs[NCS];                       /* (dsp/synth.c: the voices' and the kits' streams) */
 extern volatile uint32_t cs_play_t, cs_play_n;        /* (dsp/synth.c: measuring) */
@@ -115,6 +117,7 @@ void app_init(void)
     presets_load();
     engine_init(&pats, proj_par);
     project_apply();
+    loom_coral_init();
 #ifndef PLAT_HOST
     if (!DEBUG_BUILD)                               /* a release: two cores, unless the second was given up */
         proj.one_core = (uint8_t)(plat_cpu2_barred() != 0);

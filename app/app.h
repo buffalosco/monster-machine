@@ -3,6 +3,7 @@
  * (base/device/unity.c, base/host/plat_host.c). Included first by fm1-base's unity build and by its simulator. */
 #pragma once
 #include <stdint.h>
+#include "coral_chord.h"
 #define GET_SOUNDS "install sounds: bit.ly/fm1-loom8"   /* (our site: its installer adds LOOM-8's own sounds and what
                                                   * the resource region lacks; the hub's writes the package alone. From its
                                                   * ninth letter on, "sounds: ...": jacquard's picture in large type) */
@@ -399,6 +400,17 @@ extern settings_t proj;                 /* the project's settings (RAM) */
 extern uint8_t proj_par[NALLTRK][NTP];  /* the tracks' par[] as one contiguous array: what the synth and the
                                          * sequencer read (engine_init gets it); engine_set / engine_set_all
                                          * keep it in step with proj.trk[].par (the UI writes those) */
+enum { LOOM_CORAL_OFF, LOOM_CORAL_DIATONIC, LOOM_CORAL_MAJOR, LOOM_CORAL_MINOR,
+       LOOM_CORAL_SUS2, LOOM_CORAL_SUS4, LOOM_CORAL_7TH, LOOM_CORAL_ADD9,
+       LOOM_CORAL_TOP_LOCK, LOOM_CORAL_PRESETS };
+int loom_coral_preset(int trk);
+int loom_coral_scale(int trk);
+int loom_coral_quantize(int trk);
+void loom_coral_set_preset(int trk, int preset);
+void loom_coral_set_scale(int trk, int scale);
+void loom_coral_set_quantize(int trk, int quantize);
+int loom_coral_active_track(int trk);
+void loom_coral_init(void);
 extern patterns_t pats;                 /* its patterns, lanes, scenes, song (pool) */
 extern char user_name[NUSER_PRESETS][NAME_LEN];   /* the user presets' names ("" none), in RAM */
 extern uint8_t user_engine[NUSER_PRESETS];        /* and their engines */

@@ -345,7 +345,7 @@ static const uint8_t BLACK_K[11] = {1, 3, 5, 8, 10, 13, 15, 17, 20, 22, 25};
 enum { PXB_ON = 1, PXB_HELD = 2, PXB_USED = 4 };      /* tapped on; held; a throw pressed meanwhile (no tap) */
 enum { KM_NONE, KM_PLAY, KM_STEP, KM_SCENE, KM_MUTE, KM_PUNCH, KM_BRAIN, KM_SOUND,
        KM_TRACK, KM_SAVE, KM_SOLO, KM_SCALE, KM_ROUTE, KM_STEPSOUND, KM_IDLE, KM_WEAVE, KM_BARK,
-       KM_STEPCHORD };   /* KM_IDLE: does nothing */   /* what a held key does */
+       KM_STEPCHORD, KM_CORAL };   /* KM_IDLE: does nothing */   /* what a held key does */
 
 /* the input's and the screen's state */
 static struct {
@@ -3099,6 +3099,25 @@ static void page_knobs(knob_t *k)
     default:                                         /* the sound pages: every knob through tp_info_par */
         if (!is_aux(trk))
             ktp_page(k, trk, p);
+        if (p == P_PLAY2 && trk >= 0 && trk < NTRK && !is_drum(trk)) {
+            static const char *const CORAL_PRESET_NAME[LOOM_CORAL_PRESETS] = {
+                "off", "diatonic", "major", "minor", "sus2", "sus4", "7th", "add9", "top lock"
+            };
+            static const char *const CORAL_SCALE_NAME[CORAL_NSCALES] = {
+                "major", "minor", "maj pent", "min pent", "dorian", "mixolydian", "lydian",
+                "phrygian", "locrian", "harm minor", "mel minor", "blues", "maj blues",
+                "harm major", "phryg dom", "lyd dom", "altered", "whole tone",
+                "dim wh", "dim hw", "hungarian", "double harm", "hirajoshi", "in sen",
+                "iwato", "kumoi", "chromatic"
+            };
+            static const char *const CORAL_QUANTIZE_NAME[CORAL_Q_FULL + 1] = {
+                "off", "basic", "full"
+            };
+            kname(&k[1], "CORAL", CORAL_PRESET_NAME, loom_coral_preset(trk), LOOM_CORAL_PRESETS);
+            kname(&k[2], "CORAL SCALE", CORAL_SCALE_NAME, loom_coral_scale(trk), CORAL_NSCALES);
+            if (loom_coral_preset(trk) != LOOM_CORAL_OFF)
+                kname(&k[3], "QUANTIZE", CORAL_QUANTIZE_NAME, loom_coral_quantize(trk), CORAL_Q_FULL + 1);
+        }
         if (p == P_PLAY2 && grp_knob(trk)) {         /* KNOB 1: the track's group (trk_drums) */
             kv(&k[0], "GROUP", trk_drums(trk) ? "drums" : "melodic", trk_drums(trk), 1);
             k[0].lst = 1;

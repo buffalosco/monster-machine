@@ -2310,6 +2310,160 @@ static int free_keys(void)   /* free play on Steps, SEQ not held and not recordi
     return ui.freeplay && ui.page == P_STEPS && !is_aux(sel_trk()) && !(ui.btn >> B_SEQ & 1u) && !ui.rec_armed &&
            !seq.rec && !seq.rec_wait;
 }
+static coral_chord_t loom_coral;
+static uint8_t loom_coral_old[CORAL_MAX_NOTES];
+static uint8_t loom_coral_old_n;
+static int loom_coral_track = -1;
+static uint8_t loom_coral_presets[NTRK];
+static uint8_t loom_coral_scales[NTRK];
+static uint8_t loom_coral_quantizes[NTRK];
+
+void loom_coral_init(void)
+{
+    int trk;
+    coral_chord_config_t cfg;
+    for (trk = 0; trk < NTRK; trk++) {
+        loom_coral_presets[trk] = LOOM_CORAL_OFF;
+        loom_coral_scales[trk] = CORAL_SC_MAJOR;
+        loom_coral_quantizes[trk] = CORAL_Q_BASIC;
+    }
+    coral_chord_defaults(&cfg);
+    coral_chord_init(&loom_coral, &cfg);
+    loom_coral_track = -1;
+    loom_coral_old_n = 0;
+}
+
+int loom_coral_preset(int trk)
+{
+    if (trk < 0 || trk >= NTRK) return LOOM_CORAL_OFF;
+    int v = loom_coral_presets[trk];
+    return v < LOOM_CORAL_PRESETS ? v : LOOM_CORAL_OFF;
+}
+
+int loom_coral_scale(int trk)
+{
+    if (trk < 0 || trk >= NTRK) return CORAL_SC_MAJOR;
+    int v = loom_coral_scales[trk];
+    return v < CORAL_NSCALES ? v : CORAL_SC_MAJOR;
+}
+
+int loom_coral_quantize(int trk)
+{
+    if (trk < 0 || trk >= NTRK) return CORAL_Q_BASIC;
+    int v = loom_coral_quantizes[trk];
+    return v <= CORAL_Q_FULL ? v : CORAL_Q_BASIC;
+}
+
+int loom_coral_active_track(int trk)
+{
+    return trk >= 0 && trk < NTRK && loom_coral_preset(trk) != LOOM_CORAL_OFF &&
+           proj.trk[trk].par[TP_ENGINE] != EG_DRUMLINE;
+}
+
+static void loom_coral_release_track(int trk)
+{
+    int i;
+    for (i = 0; i < loom_coral_old_n; i++)
+        engine_key(trk, loom_coral_old[i], 0, 0);
+    loom_coral_old_n = 0;
+}
+
+static void loom_coral_apply_track(int trk)
+{
+    coral_chord_config_t cfg;
+    int preset;
+    if (!loom_coral_active_track(trk)) {
+        loom_coral_release_track(loom_coral_track >= 0 ? loom_coral_track : trk);
+        coral_chord_reset(&loom_coral);
+        loom_coral_track = trk;
+        return;
+    }
+    loom_coral_release_track(loom_coral_track >= 0 && loom_coral_track != trk ? loom_coral_track : trk);
+    coral_chord_defaults(&cfg);
+    preset = loom_coral_preset(trk);
+    cfg.scale = (uint8_t)loom_coral_scale(trk);
+    cfg.quantize = (uint8_t)loom_coral_quantize(trk);
+    cfg.tonic = 0;
+    cfg.octave = (int8_t)(ui.oct + 1);
+    if (preset != LOOM_CORAL_TOP_LOCK) {
+        cfg.top[0].type = CORAL_TYPE_DEFAULT;
+        cfg.top[0].add = 0;
+        switch (preset) {
+        case LOOM_CORAL_MAJOR: cfg.top[0].type = CORAL_T_MAJ; break;
+        case LOOM_CORAL_MINOR: cfg.top[0].type = CORAL_T_MIN; break;
+        case LOOM_CORAL_SUS2: cfg.top[0].type = CORAL_T_SUS2; break;
+        case LOOM_CORAL_SUS4: cfg.top[0].type = CORAL_T_SUS4; break;
+        case LOOM_CORAL_7TH: cfg.top[0].type = CORAL_T_MAJ; cfg.top[0].add = CORAL_A_b7; break;
+        case LOOM_CORAL_ADD9: cfg.top[0].type = CORAL_T_MAJ; cfg.top[0].add = CORAL_A_9; break;
+        default: break;
+        }
+    }
+    coral_chord_init(&loom_coral, &cfg);
+    loom_coral_old_n = 0;
+    loom_coral_track = trk;
+    if (preset != LOOM_CORAL_TOP_LOCK) {
+        coral_chord_key(&loom_coral, 1, 1);
+        coral_chord_key(&loom_coral, 1, 0);
+    }
+}
+
+static void loom_coral_sync_track(int trk)
+{
+    if (loom_coral_track != trk)
+        loom_coral_apply_track(trk);
+}
+
+static void loom_coral_diff_output(int trk, int step_record)
+{
+    const coral_chord_output_t *out = &loom_coral.out;
+    uint8_t next[CORAL_MAX_NOTES];
+    int n = out->sounding ? out->n : 0, i, j, added = 0;
+    for (i = 0; i < n; i++) next[i] = out->note[i];
+    for (i = 0; i < loom_coral_old_n; i++) {
+        for (j = 0; j < n && loom_coral_old[i] != next[j]; j++) {}
+        if (j == n) engine_key(trk, loom_coral_old[i], 0, 0);
+        chord_del(loom_coral_old[i]);
+    }
+    for (i = 0; i < n; i++) {
+        for (j = 0; j < loom_coral_old_n && next[i] != loom_coral_old[j]; j++) {}
+        if (j == loom_coral_old_n) {
+            engine_key(trk, next[i], 1, 127);
+            chord_add(next[i]);
+            chord_remember(next[i]);
+            if (step_record)
+                step_rec_key(next[i]);
+            added++;
+        }
+    }
+    if (step_record && added) ui.srec_down = 1;
+    loom_coral_old_n = (uint8_t)n;
+    for (i = 0; i < n; i++) loom_coral_old[i] = next[i];
+}
+
+void loom_coral_set_preset(int trk, int preset)
+{
+    if (trk < 0 || trk >= NTRK) return;
+    loom_coral_presets[trk] = (uint8_t)(preset >= 0 && preset < LOOM_CORAL_PRESETS ? preset : LOOM_CORAL_OFF);
+    mark_dirty();
+    loom_coral_apply_track(trk);
+}
+
+void loom_coral_set_scale(int trk, int scale)
+{
+    if (trk < 0 || trk >= NTRK) return;
+    loom_coral_scales[trk] = (uint8_t)(scale >= 0 && scale < CORAL_NSCALES ? scale : CORAL_SC_MAJOR);
+    mark_dirty();
+    loom_coral_apply_track(trk);
+}
+
+void loom_coral_set_quantize(int trk, int quantize)
+{
+    if (trk < 0 || trk >= NTRK) return;
+    loom_coral_quantizes[trk] = (uint8_t)(quantize >= CORAL_Q_OFF && quantize <= CORAL_Q_FULL ? quantize : CORAL_Q_BASIC);
+    mark_dirty();
+    loom_coral_apply_track(trk);
+}
+
 static void keyboard_down(int k)
 {
     int trk = sel_trk(), b = ordinal(BLACK_K, 11, k), srec = ui.rec_armed && !playing();
@@ -2344,6 +2498,13 @@ static void keyboard_down(int k)
     }
     if (is_aux(trk))
         trk = inst_trk();                        /* FX tracks: the keys audition the instrument selected last */
+    if (loom_coral_active_track(trk)) {
+        loom_coral_sync_track(trk);
+        ui.kmode[k] = KM_CORAL;
+        coral_chord_key(&loom_coral, k, 1);
+        loom_coral_diff_output(trk, ui.rec_armed && !playing());
+        return;
+    }
     if (b >= 0 && is_drum(trk) && (ui.btn >> B_SEQ & 1u) && !srec && !seq.rec && !seq.rec_wait && !steps_page(ui.page)) {
         ui.kmode[k] = KM_IDLE;                   /* a kit's page, SEQ held: a black key picks the key it edits without a
                                                   * sound (as on Steps; alone it picks and plays it, playing too) */
@@ -2870,6 +3031,8 @@ static int key_plays(int k, int *tr, int *nt)
         return 0;
     if (is_aux(trk))
         trk = inst_trk();
+    if (loom_coral_active_track(trk))
+        return 0;
     if (b >= 0 && is_drum(trk) && (ui.btn >> B_SEQ & 1u) && !seq.rec && !seq.rec_wait && !steps_page(ui.page))
         return 0;                                /* (a kit's page, SEQ held: a black key picks, silent: keyboard_down) */
     *tr = trk;
@@ -2882,6 +3045,13 @@ static void key_up(int k)
     int trk = sel_trk(), m = ui.kmode[k];
     ui.kmode[k] = KM_NONE;
     switch (m) {
+    case KM_CORAL:
+        loom_coral_sync_track(trk);
+        coral_chord_key(&loom_coral, k, 0);
+        loom_coral_diff_output(trk, ui.rec_armed && !playing());
+        if (ui.rec_armed && !playing())
+            step_rec_key_up();
+        break;
     case KM_MUTE: {                               /* a kit track's black key on Arrange: its mute, if no sound was */
         int b = ui.knote[k] & 0x7F;
         if (!(ui.knote[k] & 0x80) && b < NSEQT && is_drum(b))
@@ -4592,6 +4762,17 @@ static void knob_do(int k, int32_t e)
         trk = inst_trk();
     else if (is_aux(trk) && ui.page != P_MIX) {
         aux_knob(trk, k, e);
+        return;
+    }
+    if (ui.page == P_PLAY2 && trk >= 0 && trk < NTRK && !is_drum(trk) &&
+        (k == 1 || k == 2 || (k == 3 && loom_coral_preset(trk) != LOOM_CORAL_OFF))) {
+        if (k == 1)
+            loom_coral_set_preset(trk, clampi(loom_coral_preset(trk) + (e > 0 ? 1 : -1), 0, LOOM_CORAL_PRESETS - 1));
+        else if (k == 2)
+            loom_coral_set_scale(trk, clampi(loom_coral_scale(trk) + (e > 0 ? 1 : -1), 0, CORAL_NSCALES - 1));
+        else
+            loom_coral_set_quantize(trk, clampi(loom_coral_quantize(trk) + (e > 0 ? 1 : -1), CORAL_Q_OFF, CORAL_Q_FULL));
+        say(k == 1 ? "CORAL" : k == 2 ? "CORAL SCALE" : "QUANTIZE", "changed");
         return;
     }
     if (ui.page == P_PLAY2 && k == 0 && grp_knob(trk)) {   /* GROUP: drums or melodic (trk_drums) */
