@@ -108,7 +108,7 @@ be unavailable until another effect is turned off or reduced.
 | Tremolo, Gate, Phaser, Univibe | Volume/pan motion, rhythmic chopping, sweeping notches, and a slow swirl. |
 | Chorus, Juno, Autowah | Thickening, classic chorus, and playing-responsive filtering. |
 | Delay, Rumble, Reverb | Timed echoes, kick-responsive bass resonance, and space. |
-| DJFX | A stereo loop/chop effect. Knob 1 sets chop length, knob 2 sets speed/direction, and knob 3 sets **INTENSITY**; knob 4 remains the output mix. Only one DJFX looper can run at a time. |
+| DJFX | SP-404SX-style stereo loop/chop effect: **KNOB 1 (`LOOP`)** toggles loop freeze on/off, **KNOB 2 (`CHOP`)** sets slice length, **KNOB 3 (`SPEED`)** sweeps playback speed/direction (centered at `+1.0x`), and **KNOB 4 (`MIX`)** sets wet/dry mix. |
 
 **Vinyl Sim** is a separate global processor, not an item in the effect list. On **FX → Vinyl**, turn **KNOB 1
 (VINYL)** from 0 (off) to 100 for filtering, warmth, and surface noise.

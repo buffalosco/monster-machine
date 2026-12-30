@@ -61,3 +61,9 @@ A performance stutter/looper effect appended to the shared effects catalog (`EF_
 ### Coral Chord & Title Screen Upgrades (Included in Release 1.2)
 - **Coral Chord Visual Display (`ARP -> Coral`):** Displays the live chord symbol (e.g., `Cmaj7`, `F#min9`, `G7/B`), individual voicing notes, and an 11-black-key latch strip.
 - **Animated Monster Parade Boot Splash:** Extended startup splash screen featuring the Mystery Van driving across behind all five lined-up monsters (`Ghost`, `Witch`, `Devil`, `Mummy`, `Alien`).
+
+## Release 1.2 Updates
+- **SP-404SX Vinyl Sim (`FX → Vinyl`):** **KNOB 1 (`VINYL`)** is now a direct `off`/`on` toggle; **KNOB 2 (`COMP`)** controls pumping compression; **KNOB 3 (`NOISE`)** controls vinyl hiss/crackle; **KNOB 4 (`WOW`)** drives a 128-sample pitch-warble and flutter delay line (`0–100`).
+- **DJFX Looper (`DJFX`):** **KNOB 1 (`LOOP`)** toggles freeze on/off with guaranteed buffer capture before locking; **KNOB 2 (`CHOP`)** sets chop length; **KNOB 3 (`SPEED`)** sweeps speed/direction around `+1.0x`; **KNOB 4 (`MIX`)** controls wet/dry balance.
+- **Coral Chord (`ARP → Coral`):** Dedicated live chord symbol and note-voicing readout with **KNOB 1 (`CORAL`)** on/off toggle, 10 black-key chord form latches, `HOLD` on key 11, and scale quantization in **EDIT → Output**.
+- **Spooky Monster UI:** Two-row floating boot splash parade, all 5 monsters on **HOME → Arrange**, **Witch** behind synth/envelope waveforms, **Mummy** on **Coral** and empty **Weave**, **Devil** on **FX** pages, **Alien** on **GLO** pages, and **Mystery Van** during recording.
