@@ -520,7 +520,7 @@ Rayon is an FM synth for electric pianos, bells, mallets and hard basses.
 
 Jacquard plays wavetables. TABLE chooses one of nine, SCAN moves through it, BEND reshapes the wave, and RIPPLE wobbles it, slowly or very fast. Put an LFO or a mod envelope on SCAN to keep the sound moving.
 
-You can add wavetables of your own from Serum, Vital or a single-cycle WAV. On [the samples page](https://charlesvestal.github.io/fm1-loom/samples/), press Add wavetables, then Send. They follow the nine as U1 to U16.
+You can add wavetables of your own from Serum, Vital or a single-cycle WAV. On [the samples page](https://github.com), press Add wavetables, then Send. They follow the nine as U1 to U16.
 
 ### Bellows
 
@@ -685,7 +685,7 @@ Every key can use any of these 30 models. Choose one with MODEL on the Sound pag
 | 909 hat, 909 open | pitch, decay, drive, shape |
 | 909 ride, 909 crash | pitch, decay, drive, shape |
 
-The x models are electronic drums from MACHINEDRUM, a drum machine that runs in the browser. Sophie and clang are metallic FM drums, and clang is the rougher of the two. The 909 models copy the circuits of the TR-909. If a 909 hat or cymbal shows NO SAMPLES, its sounds aren't on your FM-1 yet. Install LOOM-8 again from [its install page](https://charlesvestal.github.io/fm1-loom/install/) to add them.
+The x models are electronic drums from MACHINEDRUM, a drum machine that runs in the browser. Sophie and clang are metallic FM drums, and clang is the rougher of the two. The 909 models copy the circuits of the TR-909. If a 909 hat or cymbal shows NO SAMPLES, its sounds aren't on your FM-1 yet. Install LOOM-8 again from [its install page](https://github.com) to add them.
 
 ## Samples
 
@@ -694,7 +694,7 @@ LOOM-8 comes with 13 sounds, including a piano, strings, a flute and a vinyl loo
 ### Load your own
 
 1. Connect the FM-1 to your computer by USB, with LOOM-8 running.
-2. Open [the samples page](https://charlesvestal.github.io/fm1-loom/samples/) in Chrome or Edge and press Connect.
+2. Open [the samples page](https://github.com) in Chrome or Edge and press Connect.
 3. Drop your files on the page. It takes WAV, AIFF, MP3, FLAC, M4A and OGG.
 4. Set each sample's root note, so it plays in tune. If it's a loop, set how many bars it has, and it will follow the tempo.
 5. Press Send.
@@ -1260,11 +1260,11 @@ To save only when you say so, turn AUTOSAVE off in [the settings](#settings), un
 
 To keep a sound, hold **SAVE** on any of the track's sound pages and press a white key, 1 to 16. For places 17 to 64, use SAVE AS PRESET on the **SEL** list. Every project can use your presets and kits.
 
-You can load packs and share your own on [the presets page](https://charlesvestal.github.io/fm1-loom/presets/). Connect the FM-1 by USB, open a pack, drag the sounds to the places you want, and press Send to the FM-1. The page also opens Juno-106 and Prophet-5 patch banks and turns them into knit sounds.
+You can load packs and share your own on [the presets page](https://github.com). Connect the FM-1 by USB, open a pack, drag the sounds to the places you want, and press Send to the FM-1. The page also opens Juno-106 and Prophet-5 patch banks and turns them into knit sounds.
 
 ### Back up to a computer
 
-Save first, then connect the FM-1 by USB and open [the backup page](https://charlesvestal.github.io/fm1-loom/backup/) in Chrome or Edge. A backup has your three projects, presets, kits and samples.
+Save first, then connect the FM-1 by USB and open [the backup page](https://github.com) in Chrome or Edge. A backup has your three projects, presets, kits and samples.
 
 Restoring replaces all of them. LOOM-8 asks on its screen before it starts. Press **SEL** for yes or **HOME** for no.
 
@@ -1274,7 +1274,7 @@ From a terminal, use `python3 base/tools/fm1_backup.py backup FILE --magic LM8B`
 
 ## Export a song
 
-The export page turns a project into audio on your computer, faster than it plays. Open [the export page](https://charlesvestal.github.io/fm1-loom/export/), press Read from the FM-1, or open a backup. Choose the song or a scene, and then what you want:
+The export page turns a project into audio on your computer, faster than it plays. Open [the export page](https://github.com), press Read from the FM-1, or open a backup. Choose the song or a scene, and then what you want:
 
 - Export gives you a stereo WAV.
 - Export stems gives you the stereo mix and a file for each track, with the notes as a MIDI file. The tracks have their own effects, but not the send or master effects.
@@ -1367,12 +1367,12 @@ Installing LOOM-8 SD over the standard version erases your projects and presets,
 
 1. Use a card or drive formatted as FAT32. Those of 64 GB and more usually come as exFAT, which LOOM-8 SD can't read.
 2. Put the card in the m-card. If you're using a USB drive, plug it into your computer.
-3. Open [the install page](https://charlesvestal.github.io/fm1-loom/install/card/). At the end, it copies LOOM-8's sounds to the card or the drive.
+3. Open [the install page](https://github.com). At the end, it copies LOOM-8's sounds to the card or the drive.
 4. Switch the FM-1 off and on.
 
 ### Add samples
 
-Put the card or the drive in your computer, open [the card samples page](https://charlesvestal.github.io/fm1-loom/samples/card/) and press Choose the card's top folder. Drop your files or folders on the page. It packs long sounds so that more of them can play at once. Connect over USB works without taking the card out, but it's slow.
+Put the card or the drive in your computer, open [the card samples page](https://github.com) and press Choose the card's top folder. Drop your files or folders on the page. It packs long sounds so that more of them can play at once. Connect over USB works without taking the card out, but it's slow.
 
 You can also copy WAV files to the card's `samples` folder yourself. Files at 88.2 or 96 kHz won't load. A long one shows "preparing" the first time, while LOOM-8 packs it.
 
@@ -1384,7 +1384,7 @@ Loops from the card play at their own speed. They don't follow the tempo.
 
 ### Record a sample
 
-The Sampler records what a computer or a phone plays over USB, and LOOM-8 loads the recording into the sound you came from. It runs from the m-card, not from a USB drive. The installer puts it there. If LOOM-8 says NO SAMPLER, open [the card samples page](https://charlesvestal.github.io/fm1-loom/samples/card/) and press Add the Sampler.
+The Sampler records what a computer or a phone plays over USB, and LOOM-8 loads the recording into the sound you came from. It runs from the m-card, not from a USB drive. The installer puts it there. If LOOM-8 says NO SAMPLER, open [the card samples page](https://github.com) and press Add the Sampler.
 
 1. Choose a track with the sample or slice engine, or a kit sound that plays a sample. Press **SEL** and choose RECORD SAMPLE. The screen goes dark for a moment and the Sampler opens.
 2. Connect the computer or phone by USB and choose FM-1 Sampler as its sound output.
@@ -1452,7 +1452,7 @@ The backup page saves projects 1 to 3, your presets and your kits. Projects 4 to
 | change the sound | Press **EDIT** and turn **PRESETS**. <!-- hint: press EDIT; turn PRESETS --> |
 | change the engine | Hold **EDIT** and turn **ALGORITHM**. <!-- hint: hold EDIT; turn ALGORITHM --> |
 | put a knob back to its default | Hold **HOME** and turn it. <!-- hint: hold HOME; turn KNOB 1 --> |
-| load my own samples | Open [the samples page](https://charlesvestal.github.io/fm1-loom/samples/) with the FM-1 connected by USB. |
+| load my own samples | Open [the samples page](https://github.com) with the FM-1 connected by USB. |
 | add an effect | Press **FX** and turn **PRESETS**. <!-- hint: press FX; turn PRESETS --> |
 | turn on the arp | Press **ARP** and turn **KNOB 1**. <!-- hint: press ARP; turn KNOB 1 --> |
 | play a throw | Press **FX**, turn **SELECT** to Throws and hold a key. <!-- hint: press FX; turn SELECT; white 1-7; black 1-5 --> |
@@ -1626,7 +1626,7 @@ LOOM-8 sends the same CCs when you turn a knob by hand. It doesn't send locks or
 
 A red CRASH screen appears, and LOOM-8 restarts after a few seconds. If it keeps happening, take a photo of the screen and [open an issue](https://github.com/charlesvestal/fm1-loom/issues). Say what you were doing.
 
-After two failed starts in a row, the FM-1 starts in SAFE MODE, without sound. Connect it by USB and install LOOM-8 again from [the install page](https://charlesvestal.github.io/fm1-loom/install/), or put M-VAVE's own firmware back from there. Press **PLAY** to try LOOM-8 again.
+After two failed starts in a row, the FM-1 starts in SAFE MODE, without sound. Connect it by USB and install LOOM-8 again from [the install page](https://github.com), or put M-VAVE's own firmware back from there. Press **PLAY** to try LOOM-8 again.
 
 ### Update mode
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MPL-2.0
-"""Make the Monster Machine site for GitHub Pages (https://charlesvestal.github.io/fm1-loom/):
+"""Make the Monster Machine site for GitHub Pages (https://github.com):
 
   index.html                    what Monster Machine is, and the ways in: try, install, download, manual, source
   manual/index.html             docs/MANUAL.md as a page (tools/make_manual.py), its screenshots in img/
