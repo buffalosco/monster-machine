@@ -4,7 +4,7 @@ Custom FM-1 groovebox firmware with CoralFlower chords, SP-404SX Vinyl Sim, DJFX
 
 ---
 
-> **Custom Fork Notice (Release 1.1):** See [CUSTOM_FEATURES.md](CUSTOM_FEATURES.md) for documentation on **CoralFlower Chords**, **SP-404SX Vinyl Sim**, **DJFX Looper**, and **Custom UI Sprites**.
+> **Custom Fork Notice (Release 1.2):** See [CUSTOM_FEATURES.md](CUSTOM_FEATURES.md) for documentation on **CoralFlower Chords**, **SP-404SX Vinyl Sim**, **DJFX Looper**, and **Custom UI Sprites**.
 
 # Monster Machine for the M-VAVE FM-1
 
@@ -86,13 +86,11 @@ To record notes in real time, tap **REC** on Steps, then play. Press **OCT+** to
 press **OCT− / OCT+** without a key held to move the recording cursor. Hold **REC** while moving the cursor to clear a
 step. Tap **REC** again to finish. Hold **SEL** and press **PLAY** to stop all currently sounding notes.
 
-### Coral Chord
+### Coral Chord & Monster UI
 
-On melodic tracks, **Top Lock** is active by default. On **EDIT → Output**, **KNOB 2 (KEY)** sets the tonic,
-**KNOB 3 (SCALE)** selects a scale, and **KNOB 4 (QUANTIZE)** chooses Off, Basic, or Full. The top-row black keys
-select and latch chord forms; choosing another replaces the latched form, and tapping the selected form again clears
-the latch. The rightmost black key toggles HOLD. The lower white keys play roots. Live chords can be recorded when
-recording is armed.
+On melodic tracks (`T2–T8`), press **ARP** to cycle to the live **Coral** chord display (**ARP → Coral**), where **KNOB 1 (`CORAL`)** toggles chord generation `off` or `on` and the screen displays the active chord symbol and voicing notes in real time. On **EDIT → Output**, **KNOB 2 (`KEY`)** sets the tonic, **KNOB 3 (`SCALE`)** selects a scale, and **KNOB 4 (`QUANTIZE`)** chooses `Off`, `Basic`, or `Full`. The top-row black keys (`1–10`) select and latch chord forms, the rightmost black key (`11`) toggles `HOLD`, and the bottom white keys play roots.
+
+**Monster UI & Navigation (Release 1.2):** Features a two-row floating boot splash parade, all five monsters (`Ghost`, `Mummy`, `Witch`, `Devil`, `Alien`) on **HOME → Arrange**, themed page watermarks (`Witch` behind synth/envelope waveforms, `Mummy` on `Coral` and inactive `Weave`, `Devil` on `FX` pages, `Alien` on `GLO` pages, and the **Mystery Van** when recording), taller `9 px` step cells, and tap-through page cycling across all section buttons.
 
 ### Effects
 
@@ -110,8 +108,7 @@ be unavailable until another effect is turned off or reduced.
 | Delay, Rumble, Reverb | Timed echoes, kick-responsive bass resonance, and space. |
 | DJFX | SP-404SX-style stereo loop/chop effect: **KNOB 1 (`LOOP`)** toggles loop freeze on/off, **KNOB 2 (`CHOP`)** sets slice length, **KNOB 3 (`SPEED`)** sweeps playback speed/direction (centered at `+1.0x`), and **KNOB 4 (`MIX`)** sets wet/dry mix. |
 
-**Vinyl Sim** is a separate global processor, not an item in the effect list. On **FX → Vinyl**, turn **KNOB 1
-(VINYL)** from 0 (off) to 100 for filtering, warmth, and surface noise.
+**Vinyl Sim** is a separate global SP-404SX processor, not an item in the effect list. On **FX → Vinyl**, **KNOB 1 (`VINYL`)** toggles `off`/`on`, **KNOB 2 (`COMP`)** sets warm grungy compression (`0–100`), **KNOB 3 (`NOISE`)** sets subtle vinyl hiss and dust (`0–100`), and **KNOB 4 (`WOW`)** sets deep pitch warble and flutter (`0–100`).
 
 The design is in `docs/superpowers/specs/2026-10-15-xy1-design.md`.
 
