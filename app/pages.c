@@ -304,16 +304,8 @@ static int page_group(int p)
 }
 static int page_sprite_icon(int p)
 {
-    const int group = page_group(p);
-    if (p == P_THROWS || p == P_FX1 || p == P_FX2 || group == G_FX)
-        return PAGE_SPRITE_DEVIL;
-    if (group == 6)
-        return PAGE_SPRITE_MUMMY;
-    if (group == 2 || group == 3)
-        return PAGE_SPRITE_WITCH;
-    if (group == 0 || group == 1)
-        return PAGE_SPRITE_GHOST;
-    return PAGE_SPRITE_ALIEN;
+    int g = p == P_FX1 || p == P_FX2 ? G_FX : page_group(p);
+    return (int)((0x53542211u >> ((g & 7) * 4)) & 7u);
 }
 #define DEBUG_PAGE (DEBUG_BUILD && LOOM_DEBUGPG)
 static int group_n(int g);                           /* the pages a button has now (the track decides) */
@@ -5568,12 +5560,10 @@ static uint8_t main_drawn;
 static void draw_page_watermark(void);
 static int page_watermark_visible(void)
 {
-    switch (ui.page) {
-    case P_STEPS: case P_BAR: case P_PLAY: case P_PLAY2: case P_PLAYERS: case P_FX1: case P_FX2: case P_MASTER2:
-        return 1;
-    default:
-        return 0;
-    }
+    int g = page_group(ui.page);
+    return ui.page == P_WEAVE ? !wv_from(sel_trk())
+         : (g == 2 && sel_trk() < NTRK && proj.trk[sel_trk()].par[TP_ENGINE] == EG_SLICE) ? 0
+         : ((0xDCu >> g) & 1u) || ui.page == P_STEPS || ui.page == P_BAR;
 }
 static uint32_t page_watermark_phase(void)
 {
@@ -5725,13 +5715,9 @@ static void draw_arrange(void)
     if (!begin_main(h))
         return;
     if (!LARGE) {
-        static const uint8_t AM[5][3] = {
-            {142, 4, PAGE_SPRITE_GHOST}, {142, 36, PAGE_SPRITE_MUMMY}, {142, 68, PAGE_SPRITE_WITCH},
-            {180, 60, PAGE_SPRITE_DEVIL}, {208, 60, PAGE_SPRITE_ALIEN}
-        };
         int nm = (cue == 0xFF || cue == sc) && meter_of(pats.song.meter) == MET_44 ? 5 : 3;
         for (int i = 0; i < nm; i++)
-            draw_page_sprite_pixels(AM[i][0], AM[i][1], AM[i][2], 2);
+            draw_page_sprite_pixels(i < 3 ? 142 : (i == 3 ? 180 : 208), i < 3 ? 4 + i * 32 : 60, (int)((0x54231u >> (i * 4)) & 7u), 2);
     }
     if (LARGE) {                                     /* large type: the tracks as cells (the scenes: the tag) */
         arrange_large(mh, amh);
@@ -10024,16 +10010,15 @@ static __attribute__((noinline)) void draw_mod(void)
 static void coral_form_str(char *out, uint8_t type, uint16_t add)
 {
     static const char *const TNAME[CORAL_NTYPES] = {"", "", "min", "dim", "aug", "sus2", "sus4", "5"};
-    static const struct { uint16_t bit; const char *s; } EXT[] = {
-        {CORAL_A_7, "maj7"}, {CORAL_A_b7, "7"}, {CORAL_A_bb7, "dim7"},
-        {CORAL_A_9, "9"}, {CORAL_A_b9, "b9"}, {CORAL_A_s9, "#9"},
-        {CORAL_A_11, "11"}, {CORAL_A_s11, "#11"}, {CORAL_A_13, "13"},
-        {CORAL_A_6, "6"}, {CORAL_A_2, "add2"}, {CORAL_A_4, "add4"}
+    static const uint16_t EXT_B[12] = {
+        CORAL_A_7, CORAL_A_b7, CORAL_A_bb7, CORAL_A_9, CORAL_A_b9, CORAL_A_s9,
+        CORAL_A_11, CORAL_A_s11, CORAL_A_13, CORAL_A_6, CORAL_A_2, CORAL_A_4
     };
+    const char *s = "maj7\0007\000dim7\0009\000b9\000#9\00011\000#11\00013\0006\000add2\000add4";
     char *e = s_cat(out, type < CORAL_NTYPES ? TNAME[type] : "");
     if (add != CORAL_OFF_ADD)
-        for (uint32_t i = 0; i < sizeof EXT / sizeof EXT[0]; i++)
-            if (add & EXT[i].bit) e = s_cat(e, EXT[i].s);
+        for (int i = 0; i < 12; i++, s += s_len(s) + 1)
+            if (add & EXT_B[i]) e = s_cat(e, s);
     *e = 0;
 }
 
@@ -10067,7 +10052,7 @@ static void draw_coral_inner(void)
     if (!en) {
         s_cat(sym, "Coral Off");
         sc = K_DIM;
-        s_cat(sub, "KNOB 1: on to play");
+        s_cat(sub, "KNOB 1: on");
     } else if (sounding && cc->out.n > 0) {
         e = s_cat(sym, NOTE_NAME[cc->out.root_pc % 12]);
         coral_form_str(e, cc->out.type, cc->out.form.add);
@@ -10086,7 +10071,7 @@ static void draw_coral_inner(void)
             if ((locked >> i) & 1u)
                 e = s_cat(s_cat(e, sub[0] ? "+" : "Latch: "), BKEY[i]);
         if (sub[0]) subc = K_REC;
-        else s_cat(sub, "White: roots  Black: forms");
+        else s_cat(sub, "White: root / Black: form");
     }
     cv_text(2, 52, &FONT_M, sym, sc);
     wrap(2, 94, 236, &FONT_XS, sub, subc);

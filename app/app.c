@@ -795,10 +795,7 @@ int app_sysex(const uint8_t *p, uint32_t n) { return smp_frame(p, n); }
  * before the project, so before the theme picked) */
 void app_splash(void)
 {
-    static const uint8_t CAST[6] = {
-        PAGE_SPRITE_GHOST, PAGE_SPRITE_WITCH, PAGE_SPRITE_DEVIL,
-        PAGE_SPRITE_VAN, PAGE_SPRITE_MUMMY, PAGE_SPRITE_ALIEN
-    };
+
     const theme_t *t = &THEMES[THEME_BW];
     res_load();
     lcd_fill(0, 0, 240, 240, t->bg);
@@ -817,7 +814,7 @@ void app_splash(void)
                 int row = m / 3, col = m % 3;
                 int32_t x = 22 + col * 74 + (row ? shift : -shift);
                 int32_t bob = ((f / 2 + m) & 1) ? -2 : 0;
-                draw_page_sprite_pixels(x, 44 + row * 62 + bob, CAST[m], 3);
+                draw_page_sprite_pixels(x, 44 + row * 62 + bob, (int)((0x530421u >> (m * 4)) & 7u), 3);
             }
             cv_text((240 - text_w(&FONT_S, APP_VERSION)) / 2, 168, &FONT_S, APP_VERSION, t->dim);
             cv_blit(0, (uint32_t)(24 + r0));
