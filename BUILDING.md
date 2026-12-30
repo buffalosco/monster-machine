@@ -149,7 +149,7 @@ Firmware Hub shows such packages as built from source.
    (the resource region beside it, which the installer writes after the firmware), then
    `tools/publish_pages.sh X.Y`: it builds the site (landing page, browser emulator, fm1-base's web installer and
    backup page, the words files, the firmware) with `tools/make_pages.py` and pushes it to the `gh-pages` branch,
-   which GitHub Pages serves at <https://charlesvestal.github.io/fm1-loom/>.
+   which GitHub Pages serves at <https://github.com
    The installers and the What's new page show the releases' notes as they are on GitHub (`tools/changelog.py`, read
    with `gh`): to correct them, edit the release, then publish the site again.
 

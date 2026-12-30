@@ -2342,6 +2342,8 @@ int loom_coral_tonic(int trk)
     return v < 12 ? v : 0;
 }
 
+const coral_chord_t *loom_coral_state(void) { return &loom_coral; }
+
 int loom_coral_enabled(int trk)
 {
     return trk >= 0 && trk < NTRK && loom_coral_enabled_tracks[trk] != 0;

@@ -464,3 +464,5 @@ void ui_redraw(void);
 int ui_dirty(void);
 int ui_asking(void);                             /* a question is up (the host's expect ask) */
 void ui_say(const char *a, const char *b);
+
+const coral_chord_t *loom_coral_state(void);

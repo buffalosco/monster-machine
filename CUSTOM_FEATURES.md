@@ -57,3 +57,7 @@ A performance stutter/looper effect appended to the shared effects catalog (`EF_
 - **Upgraded Steps Blueprint & Playhead Cursor:** Taller `9 px` bar rows with `5 px` note heads, 4-beat quarter ticks, 4-bar auto-follow during playback, and a full-step high-contrast playhead cursor.
 - **All-Button Tap-Through Page Cycling:** Repeated taps on `SEQ`, `EDIT`, `ENV`, `LFO`, `FX`, `ARP`, and `GLO` cycle forward through that button's pages (`HOME` toggles `Arrange` and `Song`).
 - **Balanced Metronome Click Level:** Lowered default metronome click volume to `35%` for comfortable monitoring while recording.
+
+## Release 1.3 Coral Chord & Title Screen Upgrades
+- **Coral Chord Visual Display (`ARP -> Coral`):** Displays the live chord symbol (e.g., `Cmaj7`, `F#min9`, `G7/B`), individual voicing notes, and an 11-black-key latch strip.
+- **Animated Monster Parade Boot Splash:** Extended startup splash screen featuring the Mystery Van driving across behind all five lined-up monsters (`Ghost`, `Witch`, `Devil`, `Mummy`, `Alien`).

@@ -1,4 +1,4 @@
-# Monster Machine (Release 1.2)
+# Monster Machine (Release 1.3)
 
 Custom FM-1 groovebox firmware with CoralFlower chords, SP-404SX Vinyl Sim, DJFX Looper, and Spooky UI sprites. See [CUSTOM_FEATURES.md](CUSTOM_FEATURES.md) for full controls and quick-start steps.
 
@@ -19,9 +19,7 @@ from [Felucca](https://github.com/hugelton/Felucca) by Leo Kuroshita (Hügelton 
 discipline and Polly's menu paradigm.
 
 - **Read the manual**: [docs/MANUAL.md](docs/MANUAL.md), with a ten-minute quick start, worked examples, and a cheat sheet of every page and setting
-- **Try it in your browser** (no FM-1 needed): <https://charlesvestal.github.io/fm1-loom/emu/>
-- **Install it** (Chrome or Edge, with the FM-1 plugged in): <https://charlesvestal.github.io/fm1-loom/install/>
-- **Monster Machine SD**, for samples from a card: <https://charlesvestal.github.io/fm1-loom/install/card/>. It needs a FAT32 card of 32 GB or less, in the m-card mod or as a USB drive.
+- **Download & Install**: Download the latest `.fwsc` firmware from [GitHub Releases](https://github.com) and flash it over USB using the M-VAVE updater or `base/tools/`.
 - **Download the firmware file**: [releases](https://github.com/charlesvestal/fm1-loom/releases)
 
 Installing is at your own risk, though it's hard to get stuck: the web installer can put M-VAVE's
@@ -33,7 +31,7 @@ firmware back, and an FM-1 that keeps crashing starts in a safe mode.
 
 The keyboard has 16 white keys in the bottom row and 11 black keys in the top row. Turn **ALGORITHM** to choose a track.
 Press a page button, then turn **SELECT** to move through that button's pages. A button usually reopens its last-used
-page; press it again to return to its first page. **KNOB 1–4** change the four values shown along the bottom of the
+page; press it again to cycle forward through its pages (`HOME` toggles `Arrange` and `Song`). **KNOB 1–4** change the four values shown along the bottom of the
 screen. **PRESETS** changes the current page's item, such as a sound or effect.
 
 Press **SEL** for the current page's list. Turn **SELECT** to choose a row and **ALGORITHM** to change its value.
@@ -130,6 +128,10 @@ where the code comes from. Monster Machine is GPL-3.0-only as a whole (`COPYING`
 MPL-2.0 (`LICENSE`), each on its own.
 
 ## Credits
+
+### Fork Attribution
+- **LOOM-8 (`charlesvestal/fm1-loom`)**: Built directly on Charles Vestal's LOOM-8 groovebox firmware, sound engines, sequencer, and UI framework.
+- **CoralFlower**: Chord voicings, scale quantization, and top-row black-key latch workflow adapted from CoralFlower.
 
 The platform: fm1-base and felucca-bsp (MPL-2.0), from Felucca by Leo Kuroshita (Hügelton Instruments), with his
 permission (felucca-bsp#4). cane and voile: Mutable Instruments Braids by Emilie Gillet (MIT). acid: X0X's 303, from Open303 by Robin Schmidt (MIT), with jc303's Devilfish ranges by midilab (GPL-3.0) and dm-Rat's RAT drive by Dave Mollen (GPL-3.0). The reverb's PlayStation modes: PSXVerb (MIT); lush and lush S after Jon Dattorro's plate (the same design as Mutable Instruments' Clouds and Rings reverbs); shimmer after Chordism. The gate: Open-XY's Trance Gate (MIT). The x drums: after MACHINEDRUM by Omodaka9375 (MIT); sophie: Sophie by Matt Estela (MIT); clang: digisophie (MIT). The factory breaks: free loops by u/FCTRYBEATS,

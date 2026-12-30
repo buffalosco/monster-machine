@@ -10014,6 +10014,99 @@ static __attribute__((noinline)) void draw_mod(void)
     }
     main_blit();
 }
+static void coral_form_str(char *out, uint8_t type, uint16_t add)
+{
+    static const char *const TNAME[CORAL_NTYPES] = {"", "", "min", "dim", "aug", "sus2", "sus4", "5"};
+    char *e = s_cat(out, type < CORAL_NTYPES ? TNAME[type] : "");
+    if (add != CORAL_OFF_ADD) {
+        if (add & CORAL_A_7) e = s_cat(e, "maj7");
+        else if (add & CORAL_A_b7) e = s_cat(e, "7");
+        else if (add & CORAL_A_bb7) e = s_cat(e, "dim7");
+        if (add & CORAL_A_9) e = s_cat(e, "9");
+        else if (add & CORAL_A_b9) e = s_cat(e, "b9");
+        else if (add & CORAL_A_s9) e = s_cat(e, "#9");
+        if (add & CORAL_A_11) e = s_cat(e, "11");
+        else if (add & CORAL_A_s11) e = s_cat(e, "#11");
+        if (add & CORAL_A_13) e = s_cat(e, "13");
+        if (add & CORAL_A_6) e = s_cat(e, "6");
+        if (add & CORAL_A_2) e = s_cat(e, "add2");
+        if (add & CORAL_A_4) e = s_cat(e, "add4");
+    }
+    *e = 0;
+}
+
+static void draw_coral_inner(void)
+{
+    static const char *const BKEY[CORAL_TOP_NBTN] = {"6", "M7", "9", "s2", "s4", "m6", "m7", "m9", "M", "m", "HLD"};
+    const int trk = sel_trk();
+    const coral_chord_t *cc = loom_coral_state();
+    const int en = loom_coral_enabled(trk);
+    const uint16_t held = cc ? cc->held : 0, locked = cc ? cc->locked : 0;
+    const int hold = cc ? cc->hold : 0, sounding = cc && cc->out.sounding;
+    uint32_t h = hash_u(hash_tag(0xC0u), (uint32_t)trk | ((uint32_t)en << 4) | ((uint32_t)sounding << 5) | ((uint32_t)hold << 6));
+    h = hash_u(h, (uint32_t)held | ((uint32_t)locked << 16));
+    if (sounding) {
+        h = hash_u(h, (uint32_t)cc->out.root_pc | ((uint32_t)cc->out.type << 8) | ((uint32_t)cc->out.bass_pc << 16));
+        h = hash_u(h, (uint32_t)cc->out.form.add | ((uint32_t)cc->out.n << 24));
+        for (int i = 0; i < cc->out.n && i < CORAL_MAX_NOTES; i++)
+            h = hash_u(h, cc->out.note[i]);
+    }
+    if (!begin_main(h))
+        return;
+
+    /* Top 11-black-key chord form & latch strip */
+    for (int i = 0; i < CORAL_TOP_NBTN; i++) {
+        int x = 3 + i * 21, is_h = (held >> i) & 1u, is_l = (i == 10 ? hold : ((locked >> i) & 1u));
+        uint16_t bg = is_h ? K_TEXT : is_l ? K_REC : K_PANEL;
+        uint16_t fg = (is_h || is_l) ? K_BG : K_DIM;
+        cv_rect(x, 14, 19, 14, bg);
+        if (!is_h && !is_l)
+            ui_fr(x, 14, 19, HFR(14, 1, K_LINE, K_BG));
+        ui_t(x + 9, 15, BKEY[i], FSPEC(FT_XS, AL_C, fg));
+    }
+
+    /* Center live chord symbol & sounding notes */
+    if (!en) {
+        cv_text(2, 52, &FONT_M, "Coral Off", K_DIM);
+        wrap(2, 94, 236, &FONT_XS, "KNOB 1: on to play", K_DIM);
+    } else if (sounding && cc->out.n > 0) {
+        char sym[24], notes[48], *e = sym;
+        sym[0] = 0;
+        e = s_cat(e, NOTE_NAME[cc->out.root_pc % 12]);
+        coral_form_str(e, cc->out.type, cc->out.form.add);
+        if (cc->out.bass_pc >= 0 && (cc->out.bass_pc % 12) != (cc->out.root_pc % 12)) {
+            e = sym + s_len(sym);
+            e = s_cat(e, "/");
+            s_cat(e, NOTE_NAME[cc->out.bass_pc % 12]);
+        }
+        cv_text(2, 52, &FONT_M, sym, K_TEXT);
+        notes[0] = 0;
+        e = notes;
+        for (int i = 0; i < cc->out.n && i < 7; i++) {
+            if (i) e = s_cat(e, " ");
+            e = note_name(cc->out.note[i], e);
+        }
+        wrap(2, 94, 236, &FONT_XS, notes, K_REC);
+    } else {
+        char status[36], *e = status;
+        status[0] = 0;
+        cv_text(2, 52, &FONT_M, "Ready", K_TEXT);
+        if (locked) {
+            for (int i = 0; i < 10; i++)
+                if ((locked >> i) & 1u) {
+                    if (status[0]) e = s_cat(e, "+");
+                    else e = s_cat(e, "Latch: ");
+                    e = s_cat(e, BKEY[i]);
+                }
+        } else {
+            s_cat(status, "White: roots  Black: forms");
+        }
+        wrap(2, 94, 236, &FONT_XS, status, locked ? K_REC : K_DIM);
+    }
+    main_blit();
+}
+static void draw_coral(void) { int was = lt_on; loom_type(0); draw_coral_inner(); loom_type(was); }
+
 static void draw_main(int trk);
 static void draw_page(void)
 {
@@ -10111,8 +10204,10 @@ static void draw_main(int trk)
             draw_sends();
         else if (ui.page == P_PLAY2 && is_midi(trk))
             draw_play2();
-        else if (ui.page == P_PLAY2 || ui.page == P_CORAL)
+        else if (ui.page == P_PLAY2)
             draw_volume();
+        else if (ui.page == P_CORAL)
+            draw_coral();
         else if (ui.page == P_SUB)
             draw_sub();
         else if (ui.page == P_ENV && is_drum(trk))
