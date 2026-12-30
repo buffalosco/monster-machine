@@ -412,7 +412,7 @@ struct master {
 };
 _Static_assert(sizeof(struct master) <= MASTER_BYTES, "master_t does not fit MASTER_BYTES");
 typedef struct {
-    float hp_l, hp_r, lp_l, lp_r, amt, env, crack, ph1, ph2;
+    float hp_l, hp_r, lp_l, lp_r, amt, env, crack, crack_lp, ph1, ph2;
     uint32_t rng;
     uint8_t wi;
     float dl[128], dr[128];
@@ -718,26 +718,26 @@ static __attribute__((noinline)) void vinyl_process(const master_t *m, float *l,
     const float wow_a = (float)m->pot[MS_VWOW] * 0.01f;
     const float step = n ? (target - amt) / (float)n : 0.0f;
     const float a = fm_clampf(amt + step * (float)n * 0.5f, 0.0f, 1.0f);
-    const float hk = 0.0098f + 0.016f * a;
-    const float lk = 0.84f - 0.56f * a;
-    const float drive = 1.0f + 3.2f * a;
-    const float makeup = 1.0f + 1.8f * comp_a * a;
+    const float hk = 0.0075f + 0.0095f * a;
+    const float lk = 0.72f - (0.34f + 0.16f * comp_a) * a;
+    const float drive = 1.25f + (1.6f + 6.2f * comp_a) * a;
+    const float makeup = 1.0f + 2.6f * comp_a * a;
     for (uint32_t i = 0; i < n; i++) {
         float xl = l[i], xr = r[i], yl, yr, pk, cg, dly, hiss, pop;
         uint32_t rand, idx0, idx1;
         float frac;
         amt = fm_clampf(amt + step, 0.0f, 1.0f);
-        /* 1. SP-404SX Wow & Flutter pitch warble (1.15 Hz slow warp + 6.8 Hz flutter) */
+        /* 1. SP-404SX Wow & Flutter pitch warble (1.45 Hz warp + 7.2 Hz flutter) */
         vinyl_state.dl[vinyl_state.wi] = xl;
         vinyl_state.dr[vinyl_state.wi] = xr;
-        vinyl_state.ph1 += 1.15f / SR;
+        vinyl_state.ph1 += 1.45f / SR;
         if (vinyl_state.ph1 >= 1.0f) vinyl_state.ph1 -= 1.0f;
-        vinyl_state.ph2 += 6.8f / SR;
+        vinyl_state.ph2 += 7.2f / SR;
         if (vinyl_state.ph2 >= 1.0f) vinyl_state.ph2 -= 1.0f;
         if (wow_a > 0.0f) {
             float p1 = vinyl_state.ph1 < 0.5f ? vinyl_state.ph1 * 4.0f - 1.0f : 3.0f - vinyl_state.ph1 * 4.0f;
             float p2 = vinyl_state.ph2 < 0.5f ? vinyl_state.ph2 * 4.0f - 1.0f : 3.0f - vinyl_state.ph2 * 4.0f;
-            dly = 62.0f + 58.0f * wow_a * amt * (0.80f * p1 + 0.20f * p2);
+            dly = 62.0f + 58.0f * wow_a * amt * (0.82f * p1 + 0.22f * p2);
             idx0 = (vinyl_state.wi - (uint32_t)dly) & 127u;
             idx1 = (idx0 - 1u) & 127u;
             frac = dly - (float)(uint32_t)dly;
@@ -745,13 +745,13 @@ static __attribute__((noinline)) void vinyl_process(const master_t *m, float *l,
             xr = vinyl_state.dr[idx0] * (1.0f - frac) + vinyl_state.dr[idx1] * frac;
         }
         vinyl_state.wi = (uint8_t)((vinyl_state.wi + 1u) & 127u);
-        /* 2. SP-404SX pumping lo-fi compressor */
+        /* 2. SP-404SX chewy pumping FET compressor */
         pk = fm_fabsf(xl) > fm_fabsf(xr) ? fm_fabsf(xl) : fm_fabsf(xr);
-        vinyl_state.env += (pk > vinyl_state.env ? 0.015f : 0.00045f) * (pk - vinyl_state.env);
-        cg = comp_a > 0.0f ? (makeup / (1.0f + 6.5f * comp_a * a * vinyl_state.env)) : 1.0f;
+        vinyl_state.env += (pk > vinyl_state.env ? 0.038f : 0.00025f) * (pk - vinyl_state.env);
+        cg = comp_a > 0.0f ? (makeup / (1.0f + 9.5f * comp_a * a * vinyl_state.env)) : 1.0f;
         xl *= cg;
         xr *= cg;
-        /* 3. Vintage bandpass + asymmetric gritty saturation */
+        /* 3. Warm SP-404SX low-mid body + asymmetric tube/FET crunch */
         {
             float in_c[2] = {xl, xr};
             for (int c = 0; c < 2; c++) {
@@ -759,20 +759,23 @@ static __attribute__((noinline)) void vinyl_process(const master_t *m, float *l,
                 float dry = in_c[c];
                 *hp += hk * (dry - *hp);
                 *lp += lk * ((dry - *hp) - *lp);
-                in_c[c] = dry + amt * (soft_ceiling((*lp + 0.08f * amt) * drive) / (1.0f + 0.45f * a) - dry);
+                float warm = *lp * (1.0f + 0.45f * comp_a * a);
+                float sat = soft_ceiling((warm + (0.04f + 0.11f * comp_a) * amt) * drive) / (1.0f + (0.35f + 0.45f * comp_a) * a);
+                in_c[c] = dry + amt * (sat - dry);
             }
             yl = in_c[0];
             yr = in_c[1];
         }
-        /* 4. Gritty vinyl hiss + multi-sample dust pops & crackles */
+        /* 4. Subtle, warm vinyl surface hiss & soft dust ticks */
         rand = vinyl_rand();
-        hiss = ((float)(rand & 0xFFFFu) * (2.0f / 65535.0f) - 1.0f) * (0.0045f * noise_a * amt);
-        if ((rand & 0xFFFFFu) < (uint32_t)(180.0f + 1600.0f * noise_a * amt))
-            vinyl_state.crack += (rand & 0x100000u ? 1.0f : -1.0f) * (0.14f + 0.22f * noise_a) * amt;
-        pop = vinyl_state.crack;
-        vinyl_state.crack *= 0.86f;
+        hiss = ((float)(rand & 0xFFFFu) * (2.0f / 65535.0f) - 1.0f) * (0.0014f * noise_a * amt);
+        if ((rand & 0xFFFFFu) < (uint32_t)(25.0f + 220.0f * noise_a * amt))
+            vinyl_state.crack += (rand & 0x100000u ? 1.0f : -1.0f) * (0.035f + 0.065f * noise_a) * amt;
+        vinyl_state.crack *= 0.80f;
+        vinyl_state.crack_lp += 0.28f * (vinyl_state.crack - vinyl_state.crack_lp);
+        pop = vinyl_state.crack_lp;
         l[i] = yl + hiss + pop;
-        r[i] = yr + hiss + pop * 0.85f;
+        r[i] = yr + hiss * 0.9f + pop * 0.82f;
     }
     vinyl_state.amt = target;
 }

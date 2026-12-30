@@ -6163,8 +6163,10 @@ static const uint16_t STEP_PC[12] = {
 };
 static uint8_t page_sprite_pixel(int sprite, int x, int y)
 {
-    const uint8_t packed = PAGE_SPRITE_PIXELS[sprite][y * 16 + x / 2];
-    return (uint8_t)((x & 1) ? packed & 15u : packed >> 4);
+    const uint8_t *r = &PAGE_SPRITE_PIXELS[sprite][y * 12];
+    const int bit = x * 3, bi = bit >> 3, sh = bit & 7;
+    const uint32_t w = (uint32_t)r[bi] | ((uint32_t)(bi + 1 < 12 ? r[bi + 1] : 0u) << 8);
+    return (uint8_t)((w >> sh) & 7u);
 }
 static void draw_page_sprite_pixels(int32_t x, int32_t y, int sprite, int zoom)
 {
