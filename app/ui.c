@@ -4775,7 +4775,7 @@ static void knob_do(int k, int32_t e)
     case P_MASTER: case P_MFILT: case P_MASTER3: master_knob(k, e); return;
     case P_VINYL:
         if (k >= 0 && k < 4)
-            master_to(MS_VINYL + k, clampi(proj.master[MS_VINYL + k] + e, 0, master_max(MS_VINYL + k)));
+            master_to(MS_VINYL + k, k ? clampi(proj.master[MS_VINYL + k] + e, 0, 100) : (e > 0 ? 100 : 0));
         return;
     case P_SETUP:   setup_knob(k, e); return;
     case P_STATUS:  debug_knob(k, e); return;

@@ -415,10 +415,10 @@ typedef struct {
     float hp_l, hp_r, lp_l, lp_r, amt, env, crack, ph1, ph2;
     uint32_t rng;
     uint8_t wi;
-    float dl[32], dr[32];
+    float dl[128], dr[128];
 } vinyl_state_t;
 static vinyl_state_t vinyl_state;
-_Static_assert(sizeof(vinyl_state_t) <= 320u, "Vinyl Sim state must stay compact");
+_Static_assert(sizeof(vinyl_state_t) <= 1120u, "Vinyl Sim state must stay compact");
 static void vinyl_reset(void)
 {
     vinyl_state = (vinyl_state_t){0};
@@ -727,24 +727,24 @@ static __attribute__((noinline)) void vinyl_process(const master_t *m, float *l,
         uint32_t rand, idx0, idx1;
         float frac;
         amt = fm_clampf(amt + step, 0.0f, 1.0f);
-        /* 1. Wow & Flutter pitch warble (0.65 Hz slow warp + 5.8 Hz flutter) */
+        /* 1. SP-404SX Wow & Flutter pitch warble (1.15 Hz slow warp + 6.8 Hz flutter) */
         vinyl_state.dl[vinyl_state.wi] = xl;
         vinyl_state.dr[vinyl_state.wi] = xr;
-        vinyl_state.ph1 += 0.65f / SR;
+        vinyl_state.ph1 += 1.15f / SR;
         if (vinyl_state.ph1 >= 1.0f) vinyl_state.ph1 -= 1.0f;
-        vinyl_state.ph2 += 5.8f / SR;
+        vinyl_state.ph2 += 6.8f / SR;
         if (vinyl_state.ph2 >= 1.0f) vinyl_state.ph2 -= 1.0f;
         if (wow_a > 0.0f) {
             float p1 = vinyl_state.ph1 < 0.5f ? vinyl_state.ph1 * 4.0f - 1.0f : 3.0f - vinyl_state.ph1 * 4.0f;
             float p2 = vinyl_state.ph2 < 0.5f ? vinyl_state.ph2 * 4.0f - 1.0f : 3.0f - vinyl_state.ph2 * 4.0f;
-            dly = 15.0f + 13.5f * wow_a * amt * (0.78f * p1 + 0.22f * p2);
-            idx0 = (vinyl_state.wi - (uint32_t)dly) & 31u;
-            idx1 = (idx0 - 1u) & 31u;
+            dly = 62.0f + 58.0f * wow_a * amt * (0.80f * p1 + 0.20f * p2);
+            idx0 = (vinyl_state.wi - (uint32_t)dly) & 127u;
+            idx1 = (idx0 - 1u) & 127u;
             frac = dly - (float)(uint32_t)dly;
             xl = vinyl_state.dl[idx0] * (1.0f - frac) + vinyl_state.dl[idx1] * frac;
             xr = vinyl_state.dr[idx0] * (1.0f - frac) + vinyl_state.dr[idx1] * frac;
         }
-        vinyl_state.wi = (uint8_t)((vinyl_state.wi + 1u) & 31u);
+        vinyl_state.wi = (uint8_t)((vinyl_state.wi + 1u) & 127u);
         /* 2. SP-404SX pumping lo-fi compressor */
         pk = fm_fabsf(xl) > fm_fabsf(xr) ? fm_fabsf(xl) : fm_fabsf(xr);
         vinyl_state.env += (pk > vinyl_state.env ? 0.015f : 0.00045f) * (pk - vinyl_state.env);
@@ -756,9 +756,9 @@ static __attribute__((noinline)) void vinyl_process(const master_t *m, float *l,
             float in_c[2] = {xl, xr};
             for (int c = 0; c < 2; c++) {
                 float *hp = &vinyl_state.hp_l + c, *lp = &vinyl_state.lp_l + c;
-                float dry = c ? r[i] : l[i];
-                *hp += hk * (in_c[c] - *hp);
-                *lp += lk * ((in_c[c] - *hp) - *lp);
+                float dry = in_c[c];
+                *hp += hk * (dry - *hp);
+                *lp += lk * ((dry - *hp) - *lp);
                 in_c[c] = dry + amt * (soft_ceiling((*lp + 0.08f * amt) * drive) / (1.0f + 0.45f * a) - dry);
             }
             yl = in_c[0];

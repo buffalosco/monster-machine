@@ -3016,7 +3016,7 @@ static void page_knobs(knob_t *k)
         slot_knobs(k, p);
         break;
     case P_VINYL:
-        kn(&k[0], "VINYL", proj.master[MS_VINYL], 100);
+        kname(&k[0], "VINYL", ONOFF, proj.master[MS_VINYL] != 0, 2);
         kn(&k[1], "COMP", proj.master[MS_VCOMP], 100);
         kn(&k[2], "NOISE", proj.master[MS_VNOISE], 100);
         kn(&k[3], "WOW", proj.master[MS_VWOW], 100);
