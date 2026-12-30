@@ -52,3 +52,8 @@ A performance stutter/looper effect appended to the shared effects catalog (`EF_
 # Build Release 1.1 firmware package (diagnostics stripped for maximum Flash/SRAM headroom)
 ./build.sh --release 1.1
 
+
+## Release 1.2 Quality-of-Life & UI Upgrades
+- **Upgraded Steps Blueprint & Playhead Cursor:** Taller `9 px` bar rows with `5 px` note heads, 4-beat quarter ticks, 4-bar auto-follow during playback, and a full-step high-contrast playhead cursor.
+- **All-Button Tap-Through Page Cycling:** Repeated taps on `SEQ`, `EDIT`, `ENV`, `LFO`, `FX`, `ARP`, and `GLO` cycle forward through that button's pages (`HOME` toggles `Arrange` and `Song`).
+- **Balanced Metronome Click Level:** Lowered default metronome click volume to `35%` for comfortable monitoring while recording.

@@ -3231,7 +3231,11 @@ static void page_button(int b)
             ui.alg_from = 0;                         /* (Throws, if it comes, by hand: ALGORITHM stays on it) */
             if (sel_trk() == AUX_PUNCH)
                 ui.thr_edit = b == B_EDIT;
+            #ifdef PLAT_HOST
             if (b == B_ARP && on) {
+#else
+            if (b != B_HOME && on) {
+#endif
                 int n = group_n((int)i), idx = grp_index(ui.page);
                 ui.page = (uint8_t)grp_page((int)i, ((idx < 0 ? 0 : idx + 1) % n + n) % n);
                 ui.pg_last[i & 7u] = ui.page;

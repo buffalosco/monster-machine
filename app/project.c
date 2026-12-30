@@ -449,7 +449,7 @@ void project_random_sounds(uint32_t seed)
 #endif
 #define DEV_BITS9 (DRIVE_USB | USB_HOST_ON | AUD_ALWAYS | AUD_NEVER | 15u * SYNC_AT)   /* rsv[9]: app.h DRIVE_USB, USB_HOST_ON,
                                                        * AUDITION, SYNC */
-static struct { uint8_t theme, bits, bits3, bits9, lights, clock, notes, usb; } dev;
+static struct { uint8_t theme, bits, bits3, bits9, lights, clock, notes, usb, click_vol; } dev;
 void project_device_get(void)
 {
     dev.theme = proj.rsv[1];
@@ -460,6 +460,7 @@ void project_device_get(void)
     dev.clock = proj.clock;                               /* (Setup sets them and seq's together) */
     dev.notes = proj.send_notes;
     dev.usb = proj.usb_full;
+    dev.click_vol = proj.swing;
 }
 void project_device_put(void)
 {
@@ -471,6 +472,7 @@ void project_device_put(void)
     proj.clock = dev.clock;
     proj.send_notes = dev.notes;
     proj.usb_full = dev.usb;
+    proj.swing = dev.click_vol;
 }
 
 /* the master's values in a new project (and a knob's reset: HOME held): the EQ flat, CLIP off, its effect off (amount

@@ -6249,7 +6249,7 @@ static void draw_compact_gate_bar(const tpat_t *tp, int trk, int plen, int slen,
         if (!gate_px)
             continue;
         for (int k = 0; k < SN && st->note[k]; k++) {
-            const int begin = s * 15 + 4, end = begin + (gate_px > 3 ? gate_px - 3 : 1);
+            const int begin = s * 15 + 6, end = begin + (gate_px > 5 ? gate_px - 5 : 1);
             const int seg0 = begin > bar_px ? begin : bar_px;
             const int seg1 = end < bar_px + 240 ? end : bar_px + 240;
             int x0, x1, gy;
@@ -6276,8 +6276,8 @@ static void draw_steps_compact(void)
     const int trk = sel_trk(), pt = cur_pat(trk), ph = shown_pos(trk);
     const tpat_t *tp = tpat(trk);
     const int plen = clampi(tp_len(tp), 1, NSTEP), slen = shown_len(trk);
-    int start = plen > 64 ? (ui.bar / 4) * 64 : 0;
-    const int row_top = 38, row_h = LARGE ? 4 : 6, row_gap = LARGE ? 1 : 2;
+    int start = plen > 64 ? ((playing() && !ui.held ? ph : ui.bar * 16) / 64) * 64 : 0;
+    const int row_top = 38, row_h = LARGE ? 7 : 9, row_gap = LARGE ? 2 : 3;
     int bars, visible_end;
     char nm[NAME_LEN + 2], info[40], text[20];
     uint32_t h = hash_u(hash_tag(0x59u), (uint32_t)trk | (uint32_t)pt << 4 |
@@ -6341,12 +6341,14 @@ static void draw_steps_compact(void)
             int chord = 0;
             uint16_t color = on ? compact_step_color(st, trk, &chord) : K_BG;
             hit_t hm;
+            if (i % 4 == 0 && i > 0)
+                cv_rect(x0, row_y, 1, 2, K_LINE);
             if (on && !is_drum(trk) && trk != AUX_PUNCH && st->note[0]) {
-                cv_rect(x0 + 1, row_y, 3, row_h, color);
+                cv_rect(x0 + 1, row_y, 5, row_h, color);
                 if (chord)
-                    cv_rect(x0 + 2, row_y + row_h / 2, 1, 1, K_TEXT);
+                    cv_rect(x0 + 2, row_y + row_h / 2 - 1, 3, 2, K_TEXT);
             } else if (on) {
-                cv_rect(x0 + 1, row_y, 3, row_h, color);
+                cv_rect(x0 + 1, row_y, 5, row_h, color);
             }
             if (absolute_bar == ui.bar && (ui.held >> i & 1u))
                 ui_fr(x0 + 1, row_y, w - 1, HFR(row_h, 1, K_TEXT, K_BG));
@@ -6369,8 +6371,10 @@ static void draw_steps_compact(void)
         if (bar)
             cv_rect(0, row_y - row_gap, 240, 1, K_LINE);
         if (playing() && ph / 16 == absolute_bar && ph >= start && ph < visible_end) {
-            int x = (ph % 16) * 240 / 16;
-            cv_rect(x, row_y - 1, 2, row_h + 2, K_REC);
+            int px0 = (ph % 16) * 240 / 16, px1 = ((ph % 16) + 1) * 240 / 16, pw = px1 - px0;
+            ui_fr(px0 + 1, row_y, pw - 2, HFR(row_h, 1, K_TEXT, K_BG));
+            cv_rect(px0 + 1, row_y - 2, pw - 2, 2, K_REC);
+            cv_rect(px0 + 1, row_y + row_h, pw - 2, 1, K_TEXT);
         }
         if (absolute_bar == ui.bar)
             cv_rect(0, row_y + row_h + 1, 240, 2, K_TEXT);

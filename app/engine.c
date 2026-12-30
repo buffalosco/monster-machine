@@ -1811,8 +1811,9 @@ static void join_job(uint32_t n) { synth_bus_join(SY, 1, c2_l, c2_r, c2_s1, c2_s
 static void metro_tick(uint32_t n)
 {
     uint32_t i;
+    const float click_g = (float)(proj.swing ? proj.swing - 1 : 35) * (0.5f / 100.0f);
     for (i = 0; i < n && metro_left; i++, metro_left--) {
-        float env = (float)metro_left * (1.0f / 1800.0f), v = fm_sin_turns(metro_ph) * env * env * 0.5f;
+        float env = (float)metro_left * (1.0f / 1800.0f), v = fm_sin_turns(metro_ph) * env * env * click_g;
         metro_ph += metro_inc;
         if (metro_ph >= 1.0f)
             metro_ph -= 1.0f;
