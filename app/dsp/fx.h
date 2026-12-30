@@ -84,7 +84,7 @@ void fx_pick_slot(int pick, const uint8_t e[4], int width, int wobble, int smear
  * 0 / 1: a hit pumps by its velocity (0.5 .. 1 of the depth) or always fully. */
 enum { MS_EQ_LO, MS_EQ_MID, MS_EQ_HI, MS_CLIP, MS_CTYPE, MS_CAMT, MS_CTONE, MS_CMIX,
        MS_PERC, MS_MEL, MS_COMP, MS_PUMP, MS_PUMP_BY, MS_PUMP_REL, MS_PUMP_ACC, MS_LEVEL,
-       MS_CK3, MS_CX1, MS_CX2, MS_CX3, MS_CX4, MS_DFILT, MS_MELF, MS_MFILT, MS_FRES, MS_VINYL, NMS };
+       MS_CK3, MS_CX1, MS_CX2, MS_CX3, MS_CX4, MS_DFILT, MS_MELF, MS_MFILT, MS_FRES, MS_VINYL, MS_VCOMP, MS_VNOISE, MS_VWOW, NMS };
                                                         /* (the slot: MS_CTYPE effect, MS_CAMT, MS_CTONE, MS_CK3 its
                                                          * knobs, MS_CMIX its mix, MS_CX1..4 its extras; the filter
                                                          * page: MS_DFILT the drums', MS_MELF the melodic group's,
@@ -121,7 +121,7 @@ extern const char *const MS_NAME[NMS];
 #ifdef PLAT_HOST
 #define MASTER_BYTES 1280             /* (the host's pointers are wider) */
 #else
-#define MASTER_BYTES 1264             /* (fx.c checks it: 1,264 B, 2026-11-27, CLIP's meter: 1,256 B, 2026-11-26 (976 before the master filter, 1,036 with
+#define MASTER_BYTES 1268             /* (fx.c checks it: 1,264 B, 2026-11-27, CLIP's meter: 1,256 B, 2026-11-26 (976 before the master filter, 1,036 with
                                        * two, 1,100 with three, + their coefficients kept, + their steps: a plan a
                                        * block); 1,428 with the master
                                        * color's line) */

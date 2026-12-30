@@ -2853,16 +2853,16 @@ static void insert_tests(void)
             check("the slots' memory beside the sends: six rumbles and a delay (its time's 12 blocks: 2026-11-27 a delay "
                   "takes what its time needs, not 24); it grows into the available pool; alone all; none taken from them; "
                   "given back and taken again",
-                  room == 6061 && kept && again && finite);
+                  room == 6161 && kept && again && finite);
             {
                 efx_mask_t m = {{0}};
                 int ok;
                 efx_mark(&m, 0, 50);             /* (the default sends: FX I's delay, FX II's lush) */
-                ok = efx_fit(&m, 24) == 50 && efx_meets(&m, 49, 1) && !efx_meets(&m, 50, EFX_NB - 50);
-                efx_mark(&m, 50, 24);            /* (a track's delay beside them, across the masks' words) */
-                ok = ok && m.w[0] == ~0u && m.w[1] == ~0u && m.w[2] == (1u << 10) - 1u && efx_fit(&m, 1) == -1 &&
-                     efx_meets(&m, 73, 1) && !efx_meets(&m, 74, 4);
-                check("the pool's masks: 74 blocks, the default sends and a track's delay fill it", ok && EFX_NB == 74);
+                ok = efx_fit(&m, 28) == 50 && efx_meets(&m, 49, 1) && !efx_meets(&m, 50, EFX_NB - 50);
+                efx_mark(&m, 50, 28);            /* (a track's delay beside them, across the masks' words) */
+                ok = ok && m.w[0] == ~0u && m.w[1] == ~0u && m.w[2] == (1u << 14) - 1u && efx_fit(&m, 1) == -1 &&
+                     efx_meets(&m, 77, 1) && !efx_meets(&m, 78, 4);
+                check("the pool's masks: 78 blocks, the default sends and a track's delay fill it", ok && EFX_NB == 78);
             }
             check("a track's memory needs: delay 46 at its longest (1.01 s: 1/4D at 89 BPM), plate 12, lush 27, a chorus 1 "
                   "(a send's 2)",

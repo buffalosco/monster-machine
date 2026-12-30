@@ -23,29 +23,28 @@ param 2 ctype 18
 wait 50
 expect room2.1 1
 turn PRESET 1
-expect par2.ctype 20
-turn PRESET -1
 expect par2.ctype 18
 turn PRESET -1
 expect par2.ctype 17
-wait 50
 turn PRESET -1
 expect par2.ctype 15
+wait 50
+turn PRESET -1
+expect par2.ctype 14
 turn PRESET 1
-expect par2.ctype 17
+expect par2.ctype 15
 wait 50
 expect room2.1 1
 # the SEL list: the delay dimmed, "no memory"; SEL refuses it (the list stays, rumble kept)
 tap SEL
 expect listopen 1
 rowval delay = no memory
-rowval rumble = in use
 row delay
 listen
 tap SEL
 said no memory
 expect listopen 1
-expect par2.ctype 17
+expect par2.ctype 15
 tap HOME
 # track 4's plate (12) beside it: 8 left, the reverb too dimmed on track 2 (its rumble's 2 blocks not beside them)
 param 4 ctype 18

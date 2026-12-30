@@ -25,12 +25,12 @@ const char *const EFG_NAME[NEFG] = {"", "dirt", "color", "movement", "space"};
 enum { W_NONE, W_AMOUNT, W_TONE, W_DISTORT, W_FILTER, W_LEVEL, W_BIAS, W_WHICH, W_DEPTH, W_RATIO, W_PIVOT, W_TILT, W_RATE,
        W_BITS, W_SMOOTH, W_WIDTH, W_PAN, W_FREQ, W_FEEDBACK, W_VIBRATO, W_MODE, W_SENSE, W_RESO, W_DECAY, W_TIME,
        W_REPEATS, W_FINE, W_WOBBLE, W_SMEAR, W_SIZE, W_DAMP, W_TYPE, W_PATTERN, W_LENGTH, W_VARY, W_SWING, W_STYLE, W_SYNC,
-       W_CHOP, W_SPEED, W_INTENSITY, NW };
+       W_CHOP, W_SPEED, W_INTENSITY, W_LOOP, NW };
 static const char *const WORD[NW] = {"-", "amount", "tone", "distort", "filter", "level", "bias", "bits/rate", "depth", "ratio",
                                      "pivot", "tilt", "rate", "bits", "smooth", "width", "pan", "freq", "feedback",
                                      "vibrato", "mode", "sense", "reso", "decay", "time", "repeats", "fine", "wobble",
                                      "smear", "size", "damp", "type", "pattern", "length", "vary", "swing", "style", "sync",
-                                     "chop/len", "speed", "intensity"};
+                                     "chop/len", "speed", "intensity", "loop"};
 #define KN(a, b, c) {W_##a, W_##b, W_##c
 #define XS(a, b, c, d) W_##a, W_##b, W_##c, W_##d}
 const efx_info_t EFX[NEF] = {
@@ -74,8 +74,8 @@ const efx_info_t EFX[NEF] = {
                                               * until then, 100 40 44, damp 72) */
     {"gate", EFG_MOVE, 0, KN(PATTERN, RATE, LENGTH), XS(VARY, SMOOTH, SWING, NONE), {1, 45, 114},
      {EK_LIST, EK_DIV, EK_PCT}, {0, 19, 0, 0}},   /* (trance, 1/16, 90 % open; 1 ms) */
-    {"djfx", EFG_MOVE, 0, KN(CHOP, SPEED, INTENSITY), XS(NONE, NONE, NONE, NONE), {0, 64, 0},
-     {EK_NN, EK_BIP, EK_PCT}, {0, 0, 0, 0}},
+     {"djfx", EFG_MOVE, 0, KN(LOOP, CHOP, SPEED), XS(SYNC, NONE, NONE, NONE), {0, 0, 64},
+     {EK_LIST, EK_NN, EK_BIP}, {0, 0, 0, 0}},
 };
 #undef KN
 #undef XS
@@ -106,11 +106,13 @@ float efx_lfo_hz(int v, float bpm)
 const char *efx_list_name(int ef, int k, int v)
 {
     static const char *const JUNO_MODE[3] = {"I", "II", "I+II"};
+    static const char *const DJFX_LOOP[2] = {"off", "on"};
     if (ef == EF_GATE && k == 0)
         return EFX_GATE_N[(v < 0 ? 0 : v) % EFX_NGATE];
+    if (ef == EF_DJFX && k == 0)
+        return DJFX_LOOP[(v < 0 ? 0 : v) & 1];
     return ef == EF_JUNO && k == 0 ? JUNO_MODE[(v < 0 ? 0 : v) % 3] : "";
 }
-
 /* -------------------------------------------- the dirt and the color: the character's types --- */
 /* the stage's chunk values (x[]) from the knobs, the LFO's offset on the amount, and the note's frequency (ring). The
  * state (z) starts from 0 when the type changes */
@@ -702,6 +704,7 @@ int efx_need(int ef, int mode, int send)
         n = 2 * FX_DLY_LEN + EFX_SMEAR_N;
         break;
     case EF_REVERB: n = rv_need16(mode); break;
+    case EF_DJFX: return 32;
     default: return 0;
     }
     if (send != 1)                            /* (a track's, the master's: its states first) */
@@ -2300,51 +2303,59 @@ static __attribute__((noinline)) int ins_twin(const float *bl, const float *br, 
             return 0;
     return 1;
 }
-/* One shared looper: its ring is in .bss and four 2 KB effect-pool blocks are reserved for it. */
-#define DJFX_N 2048u
-#define DJFX_MASK (DJFX_N - 1u)
-static int16_t djfx_ring[DJFX_N][2];
+/* Dynamic pool-backed looper/repeater with free-running sweep or BPM-synced step divisions. */
 static struct {
-    uint32_t write, valid;
+    int16_t *ring;
+    uint32_t cap, mask, write, valid, length;
     float phase, amount;
-    uint16_t length;
     uint8_t active;
     efx_ins_t *owner;
 } djfx;
-static float djfx_read(uint32_t start, uint32_t len, float p, int ch)
+static float djfx_read(const int16_t *ring, uint32_t mask, uint32_t start, uint32_t len, float p, int ch)
 {
-    float f, a, b;
-    uint32_t off, i, j;
-    off = (uint32_t)p;
-    i = (start + off) & DJFX_MASK;
-    j = (start + (off + 1u < len ? off + 1u : 0u)) & DJFX_MASK;
-    f = p - (float)off;
-    a = (float)djfx_ring[i][ch];
-    b = (float)djfx_ring[j][ch];
+    uint32_t off = (uint32_t)p;
+    uint32_t i = (start + off) & mask;
+    uint32_t j = (start + (off + 1u < len ? off + 1u : 0u)) & mask;
+    float f = p - (float)off;
+    float a = (float)ring[i * 2u + (uint32_t)ch];
+    float b = (float)ring[j * 2u + (uint32_t)ch];
     return (a + (b - a) * f) * (1.0f / 32768.0f);
 }
-static void djfx_run(efx_ins_t *st, const float *kn, float *bl, float *br, uint32_t n)
+static void djfx_run(efx_ins_t *st, int16_t *mem, int nb, const float *kn, const uint8_t *xt, float bpm,
+                     float *bl, float *br, uint32_t n)
 {
-    float intensity = fm_clampf(kn[2] * (1.0f / 127.0f), 0.0f, 1.0f);
-    float speed = kn[1] < 64.0f ? (kn[1] - 64.0f) * (1.0f / 64.0f) : (kn[1] - 64.0f) * (1.0f / 63.0f);
-    uint32_t len, start;
+    uint32_t avail_frames = nb > 0 ? ((uint32_t)nb * EFX_INS_N) / 2u : 0u;
+    uint32_t cap = 1u;
+    while ((cap << 1u) <= avail_frames)
+        cap <<= 1u;
+    if (!mem || cap < 64u)
+        return;
+    const int on = kn[0] >= 0.5f;
+    const float target = on ? 1.0f : 0.0f;
+    float speed = kn[2] < 64.0f ? (kn[2] - 64.0f) * (1.0f / 64.0f) : (kn[2] - 64.0f) * (1.0f / 63.0f);
+    uint32_t len, start, mask = cap - 1u;
     int xf;
-    if (djfx.owner != st) {
-        if (djfx.owner && (djfx.active || intensity == 0.0f))
+    if (djfx.owner != st || djfx.ring != mem || djfx.cap != cap) {
+        if (djfx.owner && djfx.owner != st && (djfx.active || !on))
             return;
         djfx.owner = st;
+        djfx.ring = mem;
+        djfx.cap = cap;
+        djfx.mask = mask;
+        djfx.write = 0;
+        djfx.valid = 0;
         djfx.active = 0;
         djfx.length = 0;
         djfx.amount = 0.0f;
     }
-    if (intensity == 0.0f && djfx.amount == 0.0f) {
+    if (!on && djfx.amount == 0.0f) {
         for (uint32_t i = 0; i < n; i++) {
             float l = fm_clampf(bl[i], -1.0f, 32767.0f * (1.0f / 32768.0f));
             float r = fm_clampf(br[i], -1.0f, 32767.0f * (1.0f / 32768.0f));
-            djfx_ring[djfx.write][0] = (int16_t)(l * 32768.0f);
-            djfx_ring[djfx.write][1] = (int16_t)(r * 32768.0f);
-            djfx.write = (djfx.write + 1u) & DJFX_MASK;
-            if (djfx.valid < DJFX_N)
+            mem[djfx.write * 2u] = (int16_t)(l * 32768.0f);
+            mem[djfx.write * 2u + 1u] = (int16_t)(r * 32768.0f);
+            djfx.write = (djfx.write + 1u) & mask;
+            if (djfx.valid < cap)
                 djfx.valid++;
         }
         djfx.active = 0;
@@ -2355,7 +2366,15 @@ static void djfx_run(efx_ins_t *st, const float *kn, float *bl, float *br, uint3
         djfx.active = 1;
         return;
     }
-    len = (uint32_t)(2048.0f * fm_exp2f(-7.0f * kn[0] * (1.0f / 127.0f)) + 0.5f);
+    if (xt && xt[0]) {
+        const float eff_bpm = bpm > 20.0f ? bpm : 120.0f;
+        const float step_sec = DL_DIV[fx_delay_div((int)(kn[1] + 0.5f))] * (15.0f / eff_bpm);
+        len = (uint32_t)(step_sec * SR + 0.5f);
+        while (len > cap && len > 32u)
+            len >>= 1u;
+    } else {
+        len = (uint32_t)((float)cap * fm_exp2f(-10.0f * kn[1] * (1.0f / 127.0f)) + 0.5f);
+    }
     if (len < 16u)
         len = 16u;
     if (len > djfx.valid)
@@ -2366,13 +2385,13 @@ static void djfx_run(efx_ins_t *st, const float *kn, float *bl, float *br, uint3
         djfx.active = 1;
     } else if (djfx.length && len != djfx.length)
         djfx.phase *= (float)len / (float)djfx.length;
-    djfx.length = (uint16_t)len;
-    start = (djfx.write - len) & DJFX_MASK;
+    djfx.length = len;
+    start = (djfx.write - len) & mask;
     for (uint32_t i = 0; i < n; i++) {
         float wl, wr, dry_l = bl[i], dry_r = br[i], xfade = 0.0f, xp;
         const float p = djfx.phase;
-        wl = djfx_read(start, len, p, 0);
-        wr = djfx_read(start, len, p, 1);
+        wl = djfx_read(mem, mask, start, len, p, 0);
+        wr = djfx_read(mem, mask, start, len, p, 1);
         if (speed > 0.0f && p >= (float)(len - (uint32_t)xf)) {
             xp = p - (float)(len - (uint32_t)xf);
             xfade = xp / (float)xf;
@@ -2381,13 +2400,13 @@ static void djfx_run(efx_ins_t *st, const float *kn, float *bl, float *br, uint3
             xfade = ((float)xf - p) / (float)xf;
         }
         if (xfade > 0.0f) {
-            const float hl = djfx_read(start, len, xp, 0);
-            const float hr = djfx_read(start, len, xp, 1);
+            const float hl = djfx_read(mem, mask, start, len, xp, 0);
+            const float hr = djfx_read(mem, mask, start, len, xp, 1);
             wl += (hl - wl) * xfade;
             wr += (hr - wr) * xfade;
         }
-        djfx.amount += (intensity - djfx.amount) * (1.0f / 256.0f);
-        if (intensity == 0.0f && djfx.amount < (1.0f / 256.0f))
+        djfx.amount += (target - djfx.amount) * (1.0f / 256.0f);
+        if (!on && djfx.amount < (1.0f / 256.0f))
             djfx.amount = 0.0f;
         bl[i] = dry_l + djfx.amount * (wl - dry_l);
         br[i] = dry_r + djfx.amount * (wr - dry_r);
@@ -2408,7 +2427,7 @@ static __attribute__((noinline)) void ins_one(int ef, efx_ins_t *st, float *php,
     float ph = *php;
     switch (ef) {
     case EF_DJFX:
-        djfx_run(st, kn, bl, br, n);
+        djfx_run(st, mem, nb, kn, xt, bpm, bl, br, n);
         break;
     case EF_TREMOLO: {
         const float d = k1 * 0.5f, pn = k2 * 0.5f, dph = rate * INV_SR;

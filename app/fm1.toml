@@ -1,7 +1,7 @@
 # Monster Machine build settings (fm1-base's tools/build.py: ./build.sh)
 name = "monstermachine"        # the build's files: monstermachine.fwsc, monstermachine-X.Y.fwsc, monstermachine_host
 conf_gen = "../tools/card_conf.py"   # the card build's changes (./build.sh --card: LOOM_CARD=1; none otherwise)
-id_prefix = "FM-1_42"          # distinct from the original build; the package format requires FM-1_ plus digits
+id_prefix = "FM-1_72727"          # distinct from the original build; the package format requires FM-1_ plus digits
 usb_manufacturer = "Monster Machine"
 usb_product = "Monster Machine FM-1"
 usb_serial = true              # a serial from the chip ID and the USB audio options

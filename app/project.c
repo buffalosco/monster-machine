@@ -477,8 +477,8 @@ void project_device_put(void)
  * 40, tone 64, all wet: tape's, as the color's were), the groups at unity, a touch of compression, the pump off (when
  * on: by the kick, X0X's release, accented hits deeper), the master filter off (a project before 31 too) */
 static const uint8_t MS_DEF[NMS] = {64, 64, 64, 0, EF_OFF, 40, 64, 127, 100, 100, 30, 0, PB_KICK, MS_PUMP_REL_DEF, 1, 100,
-                                    0, 0, 0, 0, 0, MS_FILT_OFF, MS_FILT_OFF, MS_FILT_OFF, 0, 0};
-_Static_assert(NMS == 26, "a new master value: its default here");
+                                    0, 0, 0, 0, 0, MS_FILT_OFF, MS_FILT_OFF, MS_FILT_OFF, 0, 0, 50, 40, 25};
+_Static_assert(NMS == 29, "a new master value: its default here");
 int project_master_def(int m) { return m >= 0 && m < NMS ? MS_DEF[m] : 0; }
 void project_defaults(void)
 {

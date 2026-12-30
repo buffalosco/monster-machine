@@ -1,3 +1,5 @@
+> **Custom Fork Notice (Release 1.1):** See [CUSTOM_FEATURES.md](CUSTOM_FEATURES.md) for documentation on **CoralFlower Chords**, **SP-404SX Vinyl Sim**, **DJFX Looper**, and **Custom UI Sprites**.
+
 # Monster Machine for the M-VAVE FM-1
 
 Monster Machine is standalone groovebox firmware for the M-VAVE FM-1: eight instrument tracks, each in its own colour, on

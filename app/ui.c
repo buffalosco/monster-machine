@@ -3231,7 +3231,11 @@ static void page_button(int b)
             ui.alg_from = 0;                         /* (Throws, if it comes, by hand: ALGORITHM stays on it) */
             if (sel_trk() == AUX_PUNCH)
                 ui.thr_edit = b == B_EDIT;
-            if (b != B_HOME && !on && last && page_group(last) == (int)i && grp_index(last) >= 0) {
+            if (b == B_ARP && on) {
+                int n = group_n((int)i), idx = grp_index(ui.page);
+                ui.page = (uint8_t)grp_page((int)i, ((idx < 0 ? 0 : idx + 1) % n + n) % n);
+                ui.pg_last[i & 7u] = ui.page;
+            } else if (b != B_HOME && !on && last && page_group(last) == (int)i && grp_index(last) >= 0) {
                 ui.page = (uint8_t)last;             /* the button's page last turned to, if the track has it; on one of
                                                       * its pages, its first. HOME: always Arrange, then Song */
             } else {
@@ -4675,8 +4679,8 @@ static __attribute__((noinline)) int knob_reset(int k)
                                          : is_fx(st) ? tp_info_par(TP_LEVEL, par)->def : 127;   /* (100 %, as a
                                                                   * new track's: insert 1 went to 79 %, #112) */
         slot_put(sp, j, v);
-    } else if (pg == P_VINYL && k == 0) {
-        master_to(MS_VINYL, project_master_def(MS_VINYL));
+    } else if (pg == P_VINYL && k >= 0 && k < 4) {
+        master_to(MS_VINYL + k, project_master_def(MS_VINYL + k));
     } else if (pg == P_MASTER || pg == P_MFILT || pg == P_MASTER3 || (pg == P_THROWS && k > 0)) {
         const int m = mst_m(pg, k);
         master_to(m, project_master_def(m));
@@ -4764,8 +4768,8 @@ static void knob_do(int k, int32_t e)
     case P_EUC:     eu_knob(k, e); return;
     case P_MASTER: case P_MFILT: case P_MASTER3: master_knob(k, e); return;
     case P_VINYL:
-        if (k == 0)
-            master_to(MS_VINYL, clampi(proj.master[MS_VINYL] + e, 0, master_max(MS_VINYL)));
+        if (k >= 0 && k < 4)
+            master_to(MS_VINYL + k, clampi(proj.master[MS_VINYL + k] + e, 0, master_max(MS_VINYL + k)));
         return;
     case P_SETUP:   setup_knob(k, e); return;
     case P_STATUS:  debug_knob(k, e); return;
@@ -4795,17 +4799,6 @@ static void knob_do(int k, int32_t e)
         aux_knob(trk, k, e);
         return;
     }
-    if (ui.page == P_PLAY2 && trk >= 0 && trk < NTRK && !is_drum(trk) &&
-        k >= 1 && k <= 3) {
-        if (k == 1)
-            loom_coral_set_tonic(trk, loom_coral_tonic(trk) + e);
-        else if (k == 2)
-            loom_coral_set_scale(trk, clampi(loom_coral_scale(trk) + (e > 0 ? 1 : -1), 0, CORAL_NSCALES - 1));
-        else
-            loom_coral_set_quantize(trk, clampi(loom_coral_quantize(trk) + (e > 0 ? 1 : -1), CORAL_Q_OFF, CORAL_Q_FULL));
-        say(k == 1 ? "KEY" : k == 2 ? "SCALE" : "QUANTIZE", "changed");
-        return;
-    }
     if (ui.page == P_PLAY2 && k == 0 && grp_knob(trk)) {   /* GROUP: drums or melodic (trk_drums) */
         const int d = e > 0;
         if (d != trk_drums(trk)) {
@@ -4813,6 +4806,15 @@ static void knob_do(int k, int32_t e)
             say_bb(S_GROUP, d ? S_DRUMS_2 : S_MELODIC_2);
             mark_dirty();
         }
+        return;
+    }
+    if (ui.page == P_CORAL && trk >= 0 && trk < NTRK && !is_drum(trk) && (unsigned)k < 4u) {
+        int d = e > 0 ? 1 : -1;
+        if (k == 0) loom_coral_set_enabled(trk, e > 0);
+        else if (k == 1) loom_coral_set_tonic(trk, loom_coral_tonic(trk) + e);
+        else if (k == 2) loom_coral_set_scale(trk, clampi(loom_coral_scale(trk) + d, 0, CORAL_NSCALES - 1));
+        else loom_coral_set_quantize(trk, clampi(loom_coral_quantize(trk) + d, CORAL_Q_OFF, CORAL_Q_FULL));
+        say("CORAL", k ? "changed" : loom_coral_enabled(trk) ? "on" : "off");
         return;
     }
     if (ui.page == P_PLAYERS3 && k == 1 && pl_type(trk) == PL_ARP) {   /* the arp's KEYS: notes or chords */
@@ -7520,10 +7522,24 @@ static void leds(void)
                     if (n < 128 && (play_m[n >> 5] >> (n & 31) & 1u))
                         k |= 1u << i;
                     else if (ui.keys >> i & 1u)
-                        dim |= 1u << i;
+                                                dim |= 1u << i;
                 }
-            } else
+            } else {
+                int ctrk = is_aux(trk) ? inst_trk() : trk;
                 k |= ui.keys;
+                if (!mixk && loom_coral_active_track(ctrk)) {
+                    loom_coral_sync_track(ctrk);
+                    for (i = 0; i < CORAL_TOP_NBTN; i++) {
+                        uint32_t bit = 1u << BLACK_K[i];
+                        int on = (loom_coral.out.buttons >> i & 1u) ||
+                                 (coral_is_off(&loom_coral.cfg, (int)i) && loom_coral.out.hold);
+                        if (on)
+                            k |= bit;
+                        else
+                            dim |= bit;
+                    }
+                }
+            }
             if (!mixk && trk == AUX_BRAIN) {     /* the conductor: degree root full, other octaves mid */
                 int r = seq_brain_root(&seq);
                 for (i = 0; i < 27; i++) {

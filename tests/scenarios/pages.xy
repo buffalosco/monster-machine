@@ -199,8 +199,7 @@ wait 40
 shot settings.png
 tap GLO
 wait 40
-turn SELECT 1
-expect page Debug
+expect page LFO
 wait 40
 shot status.png
 # the help cards

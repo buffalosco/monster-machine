@@ -598,8 +598,8 @@ static void apply_all(int trk)                             /* ISR: C_ALL (a load
 static uint8_t mst_pend, mk_n;
 #ifdef PLAT_HOST
 static int16_t host_mst_live[NMS] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-                                     -1, -1, -1, -1, -1, -1};   /* (host.c expect mlive: a MOD lane's master value, -1 none) */
-_Static_assert(NMS == 26, "host_mst_live: a -1 each");
+                                     -1, -1, -1, -1, -1, -1, -1, -1, -1};   /* (host.c expect mlive: a MOD lane's master value, -1 none) */
+_Static_assert(NMS == 29, "host_mst_live: a -1 each");
 #endif
 static uint32_t mst_modm;                                 /* the MOD track's master values held meanwhile (bit MS_*) */
 static uint8_t mst_modv[NMS];

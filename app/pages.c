@@ -229,14 +229,14 @@ static uint16_t col_mix(uint16_t a, uint16_t b, uint32_t s)   /* a moved s/16 of
  * Engine and Play; the conductor Engine, Play (routing), Sub (Follow) */
 enum { P_ARRANGE, P_SONG, P_STEPS, P_BAR, P_EUC, P_ENGINE, P_PLAY, P_PLAY2, P_SUB, P_OSC2, P_KMOD, P_ENV, P_FILTER, P_ENV2, P_KITF, P_MENV1, P_MENV2, P_CHARACTER, P_INSERT, P_SENDS,
        P_FX1, P_FX2, P_THROWS, P_LFO, P_LFO2, P_PLAYERS, P_PLAYERS2, P_PLAYERS3, P_WEAVE, P_MIX, P_MASTER, P_MASTER2, P_MFILT, P_MASTER3, P_GLFO, P_SETUP,
-       P_VOICES, P_STATUS, P_MOD, P_NOFX, P_VINYL, NPAGES };   /* (P_MOD: the MOD track's one page, SEQ's when it is picked; P_NOFX: FX on
+       P_VOICES, P_STATUS, P_MOD, P_NOFX, P_VINYL, P_CORAL, NPAGES };   /* (P_MOD: the MOD track's one page, SEQ's when it is picked; P_NOFX: FX on
                                                  * COND and WEAVE, which take no effects) */
 static const char *const PAGE_NAME[NPAGES] = {"Arrange", "Song", "Steps", "Feel", "Euclid", "Engine", "Notes", "Output", "Sub", "Osc 2", "Mod",
                                               "Amp Env",
                                               "Filter", "Filter Env", "Kit Filter", "Mod Env 1", "Mod Env 2", "Insert 1", "Insert 2", "Sends", "FX I",
                                               "FX II", "Throws", "LFO", "LFO 2", "Players", "Players 2", "Hold", "Weave", "Mix",
                                               "Master EQ", "Master FX", "Master Filter", "Master Out", "LFO", "Setup",
-                                              "Voices", "Debug", "Lanes", "Effects", "Vinyl"};
+                                              "Voices", "Debug", "Lanes", "Effects", "Vinyl", "Coral"};
 static char *s_cat(char *b, const char *s);
 static char *num_s(uint32_t v, char *b);
 static const char *const DIR_NAME[NDIR] = {"forward", "reverse", "ping-pong", "random"};   /* (Steps' KNOB 4) */
@@ -289,12 +289,12 @@ static const struct { uint8_t btn, first, n; } PAGE_BTN[] = {
 #define G_FX 4
 static int page_group(int p)
 {
-    if (p == P_VINYL)
+    if (p == P_VINYL || p == P_NOFX)
         return G_FX;
+    if (p == P_CORAL)
+        return 6;
     if (p == P_FX1 || p == P_FX2)                    /* (FX I and FX II: GLO's, after Mix) */
         return G_GLO;
-    if (p == P_NOFX)
-        return G_FX;
     if (p == P_THROWS && proj.trk_sel == AUX_PUNCH)  /* (the THROW track's own page: its EDIT) */
         return G_EDIT;
     for (uint32_t i = 0; i < NPAGE_BTN; i++)
@@ -1280,9 +1280,9 @@ static __attribute__((noinline)) int grp_pages(int g, const uint8_t **out)
     static const uint8_t P_ENP[] = {P_ENV, P_FILTER, P_ENV2, P_MENV1, P_MENV2};
     static const uint8_t P_ACID[] = {P_ENV, P_FILTER, P_MENV1, P_MENV2};
     static const uint8_t P_FXP[] = {P_CHARACTER, P_INSERT, P_SENDS, P_THROWS, P_VINYL};
-    static const uint8_t P_ARPP[] = {P_PLAYERS, P_WEAVE, P_PLAYERS2, P_PLAYERS3};
-    static const uint8_t P_ARPO[] = {P_PLAYERS, P_WEAVE, P_PLAYERS2};
-    static const uint8_t P_ARPK[] = {P_PLAYERS, P_WEAVE};
+    static const uint8_t P_ARPP[] = {P_PLAYERS, P_WEAVE, P_PLAYERS2, P_PLAYERS3, P_CORAL};
+    static const uint8_t P_ARPO[] = {P_PLAYERS, P_WEAVE, P_PLAYERS2, P_CORAL};
+    static const uint8_t P_ARPK[] = {P_PLAYERS, P_WEAVE, P_CORAL};
     static const uint8_t P_WVO[] = {P_WEAVE};
     static const uint8_t P_THR[] = {P_THROWS}, P_NFX[] = {P_NOFX, P_THROWS};
 #if FM1B_SD
@@ -1321,9 +1321,9 @@ static __attribute__((noinline)) int grp_pages(int g, const uint8_t **out)
         return DEBUG_PAGE ? (int)sizeof P_GLP : (int)sizeof P_GLP - 1;
     case B_ARP:
         if (is_aux(trk) || is_drum(trk)) { *out = P_WVO; return 1; }
-        if (pl_type(trk) == PL_OFF) { *out = P_ARPK; return 2; }
-        if (pl_type(trk) == PL_ARP || pl_type(trk) == PL_RAND) { *out = P_ARPP; return 4; }
-        *out = P_ARPO; return 3;
+        if (pl_type(trk) == PL_OFF) { *out = P_ARPK; return 3; }
+        if (pl_type(trk) == PL_ARP || pl_type(trk) == PL_RAND) { *out = P_ARPP; return 5; }
+        *out = P_ARPO; return 4;
     default:
         return PAGE_BTN[g].n;
     }
@@ -3025,6 +3025,9 @@ static void page_knobs(knob_t *k)
         break;
     case P_VINYL:
         kn(&k[0], "VINYL", proj.master[MS_VINYL], 100);
+        kn(&k[1], "COMP", proj.master[MS_VCOMP], 100);
+        kn(&k[2], "NOISE", proj.master[MS_VNOISE], 100);
+        kn(&k[3], "WOW", proj.master[MS_VWOW], 100);
         break;
     case P_SENDS: {                                  /* the instrument's sends (a kit's: the key's), pan and level */
         ktp_page(k, inst_trk(), P_SENDS);
@@ -3128,17 +3131,19 @@ static void page_knobs(knob_t *k)
     default:                                         /* the sound pages: every knob through tp_info_par */
         if (!is_aux(trk))
             ktp_page(k, trk, p);
-        if (p == P_PLAY2 && trk >= 0 && trk < NTRK && !is_drum(trk)) {
+        if (p == P_CORAL && trk >= 0 && trk < NTRK && !is_drum(trk)) {
             static const char *const CORAL_SCALE_NAME[CORAL_NSCALES] = {
-                "major", "minor", "maj pent", "min pent", "dorian", "mixolydian", "lydian",
-                "phrygian", "locrian", "harm minor", "mel minor", "blues", "maj blues",
-                "harm major", "phryg dom", "lyd dom", "altered", "whole tone",
-                "dim wh", "dim hw", "hungarian", "double harm", "hirajoshi", "in sen",
-                "iwato", "kumoi", "chromatic"
+                "major", "minor", "maj pent", "min pent", "dorian", "mixolyd", "lydian",
+                "phrygian", "locrian", "harm min", "mel min", "blues", "maj blues",
+                "harm maj", "phryg dom", "lyd dom", "altered", "whole",
+                "dim wh", "dim hw", "hungar", "dbl harm", "hirajo", "in sen",
+                "iwato", "kumoi", "chrom"
             };
             static const char *const CORAL_QUANTIZE_NAME[CORAL_Q_FULL + 1] = {
                 "off", "basic", "full"
             };
+            kv(&k[0], "CORAL", loom_coral_enabled(trk) ? "on" : "off", loom_coral_enabled(trk), 1);
+            k[0].lst = 1;
             kname(&k[1], "KEY", NOTE_NAME, loom_coral_tonic(trk), 12);
             kname(&k[2], "SCALE", CORAL_SCALE_NAME, loom_coral_scale(trk), CORAL_NSCALES);
             kname(&k[3], "QUANTIZE", CORAL_QUANTIZE_NAME, loom_coral_quantize(trk), CORAL_Q_FULL + 1);
@@ -3442,7 +3447,7 @@ static void page_tag(char *t)
                                                   * reach (the step: the page's title) */
             s_cat2(t + s_len(t), ">", DL_SOUND_NAME[ui.dsound % DL_NSOUND]);
         break;
-    case P_ENGINE: case P_PLAY: case P_PLAY2: case P_SUB: case P_OSC2: case P_KMOD: case P_ENV: case P_FILTER: case P_ENV2:
+    case P_ENGINE: case P_PLAY: case P_PLAY2: case P_CORAL: case P_SUB: case P_OSC2: case P_KMOD: case P_ENV: case P_FILTER: case P_ENV2:
     case P_KITF: case P_MENV1: case P_MENV2: case P_LFO: case P_LFO2:
         track_crumb(t);
         if (is_drum(sel_trk()))                      /* the key the knobs edit (the kit's own pages: the whole kit) */
@@ -5682,6 +5687,7 @@ static void arrange_large(const int *mh, const int *amh)
         }
     }
 }
+static void draw_page_sprite_pixels(int32_t x, int32_t y, int sprite, int zoom);
 static void draw_arrange(void)
 {
     static float a_db[NTRK];
@@ -5718,6 +5724,8 @@ static void draw_arrange(void)
                       (uint32_t)mod_sel() << 24 | (uint32_t)(seq.mute >> MOD_BIT & 1u) << 25);
     if (!begin_main(h))
         return;
+    if (!LARGE)
+        draw_page_sprite_pixels(142, 36, PAGE_SPRITE_MUMMY, 2);
     if (LARGE) {                                     /* large type: the tracks as cells (the scenes: the tag) */
         arrange_large(mh, amh);
         main_blit();
@@ -9487,20 +9495,7 @@ static void draw_master(void)
     }
     main_blit();
 }
-static void draw_vinyl(void)
-{
-    uint8_t ms[NMS];
-    const uint8_t *m = mod_shown(MODT_MST, proj.master, ms, NMS);
-    const uint32_t h = hash_u(hash_tag(0x56u), m[MS_VINYL]);
-    const int32_t x = 32, y = LY(56, 38), w = 176;
-    if (!begin_main(h))
-        return;
-    ui_t(120, LY(32, 14), "VINYL SIM", FSPEC(FT_B, AL_C, CK_TEXT));
-    ui_r(x, y, w, HRC(12, 4, CK_PANEL));
-    if (m[MS_VINYL])
-        ui_r(x, y, w * m[MS_VINYL] / 100, HRC(12, 4, CK_NOW));
-    main_blit();
-}
+
 /* Master Filter: each filter's response (fx.c master_filter_db), 20 Hz .. 20 kHz across, +12 .. -24 dB down; the
  * drums', the melodic group's and the mix's, one above the other, their knobs' values beside */
 static void draw_mfilt(void)
@@ -10087,7 +10082,7 @@ static void draw_main(int trk)
         break;
     case P_CHARACTER: case P_INSERT: case P_FX1: case P_FX2: draw_slot(ui.page); break;
     case P_SENDS: draw_sends(); break;
-    case P_ENGINE: case P_PLAY: case P_PLAY2: case P_SUB: case P_OSC2: case P_KMOD: case P_ENV: case P_ENV2: case P_KITF:
+    case P_ENGINE: case P_PLAY: case P_PLAY2: case P_CORAL: case P_SUB: case P_OSC2: case P_KMOD: case P_ENV: case P_ENV2: case P_KITF:
     case P_MENV1: case P_MENV2:
     case P_FILTER: case P_LFO: case P_LFO2: case P_PLAYERS: case P_PLAYERS2: case P_PLAYERS3:
         if (trk == AUX_BRAIN)
@@ -10112,7 +10107,7 @@ static void draw_main(int trk)
             draw_sends();
         else if (ui.page == P_PLAY2 && is_midi(trk))
             draw_play2();
-        else if (ui.page == P_PLAY2)
+        else if (ui.page == P_PLAY2 || ui.page == P_CORAL)
             draw_volume();
         else if (ui.page == P_SUB)
             draw_sub();
@@ -10135,7 +10130,7 @@ static void draw_main(int trk)
     case P_NOFX: draw_nofx(); break;
     case P_MOD: draw_mod(); break;
     case P_MASTER: case P_MASTER3: draw_master(); break;
-    case P_VINYL: draw_vinyl(); break;
+    case P_VINYL: draw_volume(); break;
     case P_MFILT: draw_mfilt(); break;
     case P_MASTER2: draw_slot(P_MASTER2); break;
     case P_GLFO: draw_glfo(); break;

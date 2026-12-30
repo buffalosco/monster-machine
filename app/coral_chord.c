@@ -453,9 +453,9 @@ static int coral_resolve(coral_chord_t *chord)
         inv = form.inv == CORAL_INV_AUTO ? 0 : (form.inv < 0 ? 0 : form.inv);
         out.n = (uint8_t)coral_voice(out.root_note, mask, inv, out.note);
         out.mask = mask;
-        out.type = (uint8_t)coral_mask_type(mask);
+        out.type = 0;
         out.inv = (uint8_t)inv;
-        out.bass_pc = (int8_t)coral_bass_pc(out.root_pc, mask, form.bass);
+        out.bass_pc = -1;
         out.form = form;
     }
 

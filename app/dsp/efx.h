@@ -53,9 +53,9 @@ float efx_lfo_hz(int v, float bpm);          /* an EK_SYNC knob (the LFO's rate)
  * A slot that finds none passes dry */
 #if FM1B_SD
 #include "../diag.h"
-#define EFX_NB (65 - LOOM_DIAG)                  /* card build: also reserves four blocks for DJFX */
+#define EFX_NB (69 - LOOM_DIAG)                  /* card build: also reserves four blocks for DJFX */
 #else
-#define EFX_NB 74
+#define EFX_NB 78
 #endif
 #define EFX_INS_N 1024                           /* int16 a block (2 KB) */
 extern int16_t efx_pool[EFX_NB][EFX_INS_N];

@@ -6594,11 +6594,18 @@ static const tp_info_t *slot_info(const uint8_t *par, int q, int j)
     if (k < 3) {
         i->def = EFX[ef].def[k];
         i->kind = KIND[EFX[ef].kind[k]];
-        if (EFX[ef].kind[k] == EK_LIST)
-            i->hi = ef == EF_GATE ? EFX_NGATE - 1 : 2, i->names = ef == EF_GATE ? EFX_GATE_N : JUNO_N;
+        if (ef == EF_DJFX && k == 1 && par[TP_SLOT[q][SL_X1]])
+            i->kind = KIND[EK_DIV];
+        if (EFX[ef].kind[k] == EK_LIST) {
+            static const char *const DJFX_N[2] = {"off", "on"};
+            i->hi = ef == EF_GATE ? EFX_NGATE - 1 : ef == EF_DJFX ? 1 : 2;
+            i->names = ef == EF_GATE ? EFX_GATE_N : ef == EF_DJFX ? DJFX_N : JUNO_N;
+        }
     } else {
         i->def = EFX[ef].xdef[k - 3];
         i->kind = PK_NN;
+        if (ef == EF_DJFX && k == 3)
+            i->hi = 1, i->kind = PK_SWITCH;
         if (ef == EF_REVERB && k == 3)           /* (the reverb's mode) */
             i->hi = NRV - 1, i->kind = PK_NAMES, i->names = RV_NAME;
         if (ef == EF_PHASER && k == 4)           /* (its style; the sweep synced to bars, jet's and deep's) */
