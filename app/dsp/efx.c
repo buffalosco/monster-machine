@@ -74,7 +74,7 @@ const efx_info_t EFX[NEF] = {
                                               * until then, 100 40 44, damp 72) */
     {"gate", EFG_MOVE, 0, KN(PATTERN, RATE, LENGTH), XS(VARY, SMOOTH, SWING, NONE), {1, 45, 114},
      {EK_LIST, EK_DIV, EK_PCT}, {0, 19, 0, 0}},   /* (trance, 1/16, 90 % open; 1 ms) */
-     {"djfx", EFG_MOVE, 0, KN(LOOP, CHOP, SPEED), XS(SYNC, NONE, NONE, NONE), {0, 0, 64},
+     {"djfx", EFG_MOVE, 0, KN(LOOP, CHOP, SPEED), XS(SYNC, NONE, NONE, NONE), {0, 48, 127},
      {EK_LIST, EK_NN, EK_BIP}, {0, 0, 0, 0}},
 };
 #undef KN
@@ -2348,7 +2348,7 @@ static void djfx_run(efx_ins_t *st, int16_t *mem, int nb, const float *kn, const
         djfx.length = 0;
         djfx.amount = 0.0f;
     }
-    if (!on && djfx.amount == 0.0f) {
+    if ((!on && djfx.amount == 0.0f) || djfx.valid < 2048u) {
         for (uint32_t i = 0; i < n; i++) {
             float l = fm_clampf(bl[i], -1.0f, 32767.0f * (1.0f / 32768.0f));
             float r = fm_clampf(br[i], -1.0f, 32767.0f * (1.0f / 32768.0f));
@@ -2358,13 +2358,13 @@ static void djfx_run(efx_ins_t *st, int16_t *mem, int nb, const float *kn, const
             if (djfx.valid < cap)
                 djfx.valid++;
         }
-        djfx.active = 0;
-        djfx.length = 0;
-        return;
-    }
-    if (djfx.valid < 16u) {
-        djfx.active = 1;
-        return;
+        if (!on) {
+            djfx.active = 0;
+            djfx.length = 0;
+            return;
+        }
+        if (djfx.valid < 2048u)
+            return;
     }
     if (xt && xt[0]) {
         const float eff_bpm = bpm > 20.0f ? bpm : 120.0f;
@@ -2383,8 +2383,11 @@ static void djfx_run(efx_ins_t *st, int16_t *mem, int nb, const float *kn, const
     if (!djfx.active) {
         djfx.phase = speed < 0.0f ? (float)(len - 1u) : 0.0f;
         djfx.active = 1;
-    } else if (djfx.length && len != djfx.length)
+    } else if (djfx.length && len != djfx.length) {
         djfx.phase *= (float)len / (float)djfx.length;
+        if (djfx.phase >= (float)len) djfx.phase = 0.0f;
+        if (djfx.phase < 0.0f) djfx.phase = 0.0f;
+    }
     djfx.length = len;
     start = (djfx.write - len) & mask;
     for (uint32_t i = 0; i < n; i++) {

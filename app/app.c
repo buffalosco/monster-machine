@@ -795,8 +795,9 @@ int app_sysex(const uint8_t *p, uint32_t n) { return smp_frame(p, n); }
  * before the project, so before the theme picked) */
 void app_splash(void)
 {
-    static const uint8_t CAST[5] = {
-        PAGE_SPRITE_GHOST, PAGE_SPRITE_WITCH, PAGE_SPRITE_DEVIL, PAGE_SPRITE_MUMMY, PAGE_SPRITE_ALIEN
+    static const uint8_t CAST[6] = {
+        PAGE_SPRITE_GHOST, PAGE_SPRITE_WITCH, PAGE_SPRITE_DEVIL,
+        PAGE_SPRITE_VAN, PAGE_SPRITE_MUMMY, PAGE_SPRITE_ALIEN
     };
     const theme_t *t = &THEMES[THEME_BW];
     res_load();
@@ -804,36 +805,26 @@ void app_splash(void)
 #ifdef PLAT_HOST
     const int frames = 1;
 #else
-    const int frames = 84;
+    const int frames = 96;
 #endif
     for (int f = 0; f < frames; f++) {
-        uint32_t t0 = plat_ms();
-        int32_t van_x = frames == 1 ? 104 : (-36 + (f * 280) / (frames - 1));
-        for (int32_t r0 = 0; r0 < 112; r0 += CV_ROWS) {
-            strip_begin(112, r0, t->bg);
-#if LOOM_CARD
-            const char *nm = "Monster Machine SD";
-#else
-            const char *nm = "Monster Machine";
-#endif
-            int32_t w = text_w(&FONT_L, nm);
-            cv_text((240 - w) / 2, 0, &FONT_L, nm, t->text);
-            /* Background: Mystery Van driving across behind the monsters */
-            draw_page_sprite_pixels(van_x, 42 + (f & 1), PAGE_SPRITE_VAN, 2);
-            /* Foreground: All 5 monsters lined up dancing */
-            for (int m = 0; m < 5; m++) {
-                int32_t bob = ((f / 3 + m) & 1) ? -1 : 0;
-                draw_page_sprite_pixels(12 + m * 46, 44 + bob, CAST[m], 2);
+        int32_t shift = frames == 1 ? 0 : (-180 + (f * 360) / (frames - 1));
+        for (int32_t r0 = 0; r0 < 192; r0 += CV_ROWS) {
+            strip_begin(192, r0, t->bg);
+            const char *nm = LOOM_CARD ? "Monster Machine SD" : "Monster Machine";
+            cv_text((240 - text_w(&FONT_L, nm)) / 2, 0, &FONT_L, nm, t->text);
+            for (int m = 0; m < 6; m++) {
+                int row = m / 3, col = m % 3;
+                int32_t x = 22 + col * 74 + (row ? shift : -shift);
+                int32_t bob = ((f / 2 + m) & 1) ? -2 : 0;
+                draw_page_sprite_pixels(x, 44 + row * 62 + bob, CAST[m], 3);
             }
-            cv_text((240 - text_w(&FONT_S, APP_VERSION)) / 2, 88, &FONT_S, APP_VERSION, t->dim);
-            cv_blit(0, (uint32_t)(76 + r0));
+            cv_text((240 - text_w(&FONT_S, APP_VERSION)) / 2, 168, &FONT_S, APP_VERSION, t->dim);
+            cv_blit(0, (uint32_t)(24 + r0));
         }
 #ifndef PLAT_HOST
         lcd_sync();
-        while (plat_ms() - t0 < 32u)
-            ;
-#else
-        (void)t0;
+        for (volatile uint32_t d = 0; d < 240000u; d++) ;
 #endif
     }
 }
