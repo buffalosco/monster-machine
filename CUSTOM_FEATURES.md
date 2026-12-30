@@ -67,3 +67,8 @@ A performance stutter/looper effect appended to the shared effects catalog (`EF_
 - **DJFX Looper (`DJFX`):** **KNOB 1 (`LOOP`)** toggles freeze on/off with guaranteed buffer capture before locking; **KNOB 2 (`CHOP`)** sets chop length; **KNOB 3 (`SPEED`)** sweeps speed/direction around `+1.0x`; **KNOB 4 (`MIX`)** controls wet/dry balance.
 - **Coral Chord (`ARP → Coral`):** Dedicated live chord symbol and note-voicing readout with **KNOB 1 (`CORAL`)** on/off toggle, 10 black-key chord form latches, `HOLD` on key 11, and scale quantization in **EDIT → Output**.
 - **Spooky Monster UI:** Two-row floating boot splash parade, all 5 monsters on **HOME → Arrange**, **Witch** behind synth/envelope waveforms, **Mummy** on **Coral** and empty **Weave**, **Devil** on **FX** pages, **Alien** on **GLO** pages, and **Mystery Van** during recording.
+
+## Release 1.2
+- **Vinyl Sim:** `ON/OFF` toggle, warm `COMP`, subtle `NOISE`, 128-sample `WOW` warble.
+- **DJFX Looper:** `LOOP` freeze toggle, `CHOP`, `SPEED`, `MIX`.
+- **Coral Chord & Monster UI:** `ARP → Coral` live display, 5 monsters on `Arrange`, page watermarks.
