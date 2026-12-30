@@ -19,7 +19,7 @@ from [Felucca](https://github.com/hugelton/Felucca) by Leo Kuroshita (Hügelton 
 discipline and Polly's menu paradigm.
 
 - **Read the manual**: [docs/MANUAL.md](docs/MANUAL.md), with a ten-minute quick start, worked examples, and a cheat sheet of every page and setting
-- **Download & Install**: Download the latest `.fwsc` firmware from [GitHub Releases](https://github.com) and flash it over USB using the M-VAVE updater or `base/tools/`.
+- **Download & Install**: Download the latest `.fwsc` firmware from [GitHub Releases](https://github.com) and flash it over USB using **mflasher**, the M-VAVE updater, or `base/tools/`.
 - **Download the firmware file**: [releases](https://github.com/charlesvestal/fm1-loom/releases)
 
 Installing is at your own risk, though it's hard to get stuck: the web installer can put M-VAVE's
