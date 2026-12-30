@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MPL-2.0
-# Monster Machine releases: built from source on GitHub by the shared FM-1 builder, its packages signed with build
+# LOOM-8's release: built from source on GitHub by the shared FM-1 builder, its packages signed with build
 # provenance (BUILDING.md, Publishing a release). After X0X's (charlesvestal/fm1-x0x#25, by Kerem Kilic) and
 # Melodee's (keremimo/melodee 4f5fb6d).
 name: Build and attest firmware
@@ -37,7 +37,7 @@ jobs:
             [[ "$draft" == true ]] || { echo 'Refusing to rebuild a public release'; exit 1; }
           else
             gh release create "$GITHUB_REF_NAME" --verify-tag --draft \
-              --title "Monster Machine $version" --generate-notes "${flags[@]}"
+              --title "LOOM-8 $version" --generate-notes "${flags[@]}"
           fi
 
   firmware:
@@ -84,36 +84,36 @@ jobs:
           # the card build first (an FM-1 with an m-card: docs/card/STREAMING.md); it leaves firmware.json as it was
           ./build.sh --card --release "$version"
           sh base/tests/boot_pack_test.sh "$PWD/app/build"
-          cp "app/build/monstermachine-card-$version.fwsc" "app/build/monstermachine-card-$version-res.bin" build/release-assets/
-          cp app/build/monstermachine-card.bin "build/release-assets/monstermachine-card-$version-app.bin"
+          cp "app/build/loom-card-$version.fwsc" "app/build/loom-card-$version-res.bin" build/release-assets/
+          cp app/build/loom-card.bin "build/release-assets/loom-card-$version-app.bin"
           ./build.sh --release "$version"
           sh base/tests/boot_pack_test.sh "$PWD/app/build"
-          cp "app/build/monstermachine-$version.fwsc" build/release-assets/
-          cp "app/build/monstermachine-$version-res.bin" build/release-assets/   # (the 909 cymbals: the installer writes them)
-          cp app/build/monstermachine.bin "build/release-assets/monstermachine-$version-app.bin"
+          cp "app/build/loom-$version.fwsc" build/release-assets/
+          cp "app/build/loom-$version-res.bin" build/release-assets/   # (the 909 cymbals: the installer writes them)
+          cp app/build/loom.bin "build/release-assets/loom-$version-app.bin"
           # the app for host apps (base/README.md, .rfm1)
           ./build.sh --rfm1 --release "$version"
-          cp "app/build/monstermachine-$version.rfm1" build/release-assets/
+          cp "app/build/loom-$version.rfm1" build/release-assets/
         else
           ./build.sh --card
-          cp app/build/monstermachine-card.fwsc app/build/monstermachine-card-res.bin build/release-assets/
-          cp app/build/monstermachine-card.bin build/release-assets/monstermachine-card-app.bin
+          cp app/build/loom-card.fwsc app/build/loom-card-res.bin build/release-assets/
+          cp app/build/loom-card.bin build/release-assets/loom-card-app.bin
           ./build.sh
-          cp app/build/monstermachine.fwsc build/release-assets/
-          cp app/build/monstermachine-res.bin build/release-assets/
-          cp app/build/monstermachine.bin build/release-assets/monstermachine-app.bin
+          cp app/build/loom.fwsc build/release-assets/
+          cp app/build/loom-res.bin build/release-assets/
+          cp app/build/loom.bin build/release-assets/loom-app.bin
           ./build.sh --rfm1
-          cp app/build/rfm1/monstermachine-dev+*.rfm1 build/release-assets/monstermachine.rfm1
+          cp app/build/rfm1/loom-dev+*.rfm1 build/release-assets/loom.rfm1
         fi
         # the firmware described for hubs (base/docs/FIRMWARE-JSON.md)
         cp app/build/firmware.json build/release-assets/
       test: |
         set -euo pipefail
-        # (the update-path check flashes the last package over an older one: it needs app/build/monstermachine.fwsc; a
-        # release's package is monstermachine-X.Y.fwsc: that one, not a development build, which with its diagnostics is over the slot)
-        if [ ! -f app/build/monstermachine.fwsc ]; then
-          rel=$(ls app/build/monstermachine-[0-9]*.fwsc 2>/dev/null | head -1)
-          if [ -n "$rel" ]; then cp "$rel" app/build/monstermachine.fwsc; else ./build.sh; fi
+        # (the update-path check flashes the last package over an older one: it needs app/build/loom.fwsc; a release's
+        # package is loom-X.Y.fwsc: that one, not a development build, which with its diagnostics is over the slot)
+        if [ ! -f app/build/loom.fwsc ]; then
+          rel=$(ls app/build/loom-[0-9]*.fwsc 2>/dev/null | head -1)
+          if [ -n "$rel" ]; then cp "$rel" app/build/loom.fwsc; else ./build.sh; fi
         fi
         sh tests/run_tests.sh
         # the card build in the simulator, on a FAT image (mtools); its checks read audio with numpy, and the
